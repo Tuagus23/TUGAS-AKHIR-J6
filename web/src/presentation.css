@@ -95,7 +95,7 @@
   .deck-metric-key { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; }
   .deck-pair-row { grid-template-columns: minmax(90px, 1fr) minmax(0, 1fr) max-content; gap: 7px; }
   .deck-pair-row strong, .deck-pair-name { font-size: 12px; }
-  .deck-steps button { font-size: 13px; padding-inline: 7px; }
+  .deck-steps button { font-size: 13px; padding-inline: 5px; }
 }
 @media (max-width: 380px) {
   .site-header .presentation-link { padding-inline: 8px; }

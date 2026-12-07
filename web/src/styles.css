@@ -141,6 +141,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.035em; }
 .comparison-table td, .comparison-table thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 .comparison-table tbody th { font-weight: 690; }
 .layer-table tr > :last-child { background: #dcebdc; }
+.layer-table thead th:not(:first-child) { white-space: normal; }
 .layer-table thead th:last-child { color: #164b37; }
 .table-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .weight-table td:nth-child(2), .weight-table thead th:nth-child(2) { text-align: left; }

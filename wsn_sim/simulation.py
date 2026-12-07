@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Iterator
 from itertools import pairwise
 
 from wsn_sim.config import SimulationConfig
@@ -17,6 +18,13 @@ class WSNSimulation:
     def __init__(self, config: SimulationConfig, protocol: Protocol) -> None:
         self.config = config
         self.protocol = protocol
+        self._paper_clustering = config.atreen_paper_method and protocol.uses_k_opt
+        multipath = config.multipath_j_per_bit_m4
+        self._crossover_m = (
+            math.sqrt(config.amplifier_j_per_bit_m2 / multipath)
+            if multipath is not None
+            else math.inf
+        )
 
     def run(self, seed: int) -> RunResult:
         topology_rng = random.Random(seed)
@@ -189,8 +197,7 @@ class WSNSimulation:
         costs_j = [0.0] * self.config.node_count
         held_readings = 0
         score_total = 0.0
-        for node in members:
-            head = self._nearest_cluster_head(node, cluster_heads)
+        for node, head in self._associate_members(members, cluster_heads):
             distance = self._distance(node, head)
             should_transmit, score, _ = self.protocol.member_transmission_decision(
                 node,
@@ -296,15 +303,37 @@ class WSNSimulation:
             for node in alive_nodes
         ) / len(alive_nodes)
         field_side_m = max(self.config.area_width_m, self.config.area_height_m)
-        return (
-            math.sqrt(self.config.node_count / (2.0 * math.pi))
-            * math.sqrt(
-                self.config.amplifier_j_per_bit_m2
-                / self.config.atreen_epsilon_mp_j_per_bit_m4
-            )
-            * field_side_m
-            / max(mean_distance_sq, 1e-12)
+        cluster_factor = math.sqrt(self.config.node_count / (2.0 * math.pi))
+        distance_sq = max(mean_distance_sq, 1e-12)
+        if self._paper_clustering:
+            distance_rms = math.sqrt(distance_sq)
+            if distance_rms < self._crossover_m:
+                # Minimizing the d² energy terms with Eq. (5) gives L/d, rather than the printed L/d².
+                return cluster_factor * field_side_m / distance_rms
+            return cluster_factor * self._crossover_m * field_side_m / distance_sq
+        ratio = math.sqrt(
+            self.config.amplifier_j_per_bit_m2
+            / self.config.atreen_epsilon_mp_j_per_bit_m4
         )
+        return cluster_factor * ratio * field_side_m / distance_sq
+
+    def _associate_members(
+        self, members: list[Node], cluster_heads: list[Node]
+    ) -> Iterator[tuple[Node, Node]]:
+        if not self._paper_clustering:
+            for node in members:
+                yield node, self._nearest_cluster_head(node, cluster_heads)
+            return
+
+        capacity = math.ceil(len(members) / len(cluster_heads))
+        candidates = cluster_heads.copy()
+        assigned = {head.node_id: 0 for head in candidates}
+        for node in members:
+            head = self._nearest_cluster_head(node, candidates)
+            assigned[head.node_id] += 1
+            if assigned[head.node_id] == capacity:
+                candidates.remove(head)
+            yield node, head
 
     def _nearest_cluster_head(self, node: Node, cluster_heads: list[Node]) -> Node:
         return min(
@@ -321,22 +350,15 @@ class WSNSimulation:
     def _tx_energy_j(self, distance_m: float) -> float:
         config = self.config
         electronics_j = config.packet_bits * config.electronics_j_per_bit
-        if config.multipath_j_per_bit_m4 is None:
+        if distance_m < self._crossover_m:
             amplifier_j = (
                 config.packet_bits * config.amplifier_j_per_bit_m2 * distance_m**2
             )
         else:
-            d0_m = math.sqrt(
-                config.amplifier_j_per_bit_m2 / config.multipath_j_per_bit_m4
+            assert config.multipath_j_per_bit_m4 is not None
+            amplifier_j = (
+                config.packet_bits * config.multipath_j_per_bit_m4 * distance_m**4
             )
-            if distance_m < d0_m:
-                amplifier_j = (
-                    config.packet_bits * config.amplifier_j_per_bit_m2 * distance_m**2
-                )
-            else:
-                amplifier_j = (
-                    config.packet_bits * config.multipath_j_per_bit_m4 * distance_m**4
-                )
         return electronics_j + amplifier_j
 
     def _rx_energy_j(self) -> float:

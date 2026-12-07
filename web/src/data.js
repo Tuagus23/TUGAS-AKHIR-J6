@@ -1,32 +1,29 @@
 import Papa from 'papaparse'
-import scenarioCsv from '../../results/protocol_comparison/scenario_definitions.csv?raw'
-import protocolCsv from '../../results/protocol_comparison/scenario_summary.csv?raw'
-import layerCsv from '../../results/atreen_layer2/scenario_summary.csv?raw'
+import scenarioCsv from '../../results/paper_comparison/scenario_definitions.csv?raw'
+import protocolCsv from '../../results/paper_comparison/scenario_summary.csv?raw'
+import pairwiseCsv from '../../results/paper_comparison/scenario_pairwise.csv?raw'
+import paperCsv from '../../results/paper_comparison/paper_comparison.csv?raw'
 import sawCsv from '../../results/saw_weights/summary.csv?raw'
-import runConfig from '../../results/atreen_layer2/scenario_config.json'
+import runConfig from '../../results/paper_comparison/scenario_config.json'
 import weightConfig from '../../results/saw_weights/config.json'
-import layerSummary from '../../results/atreen_layer2/scenario_summary.csv?url'
-import layerPairs from '../../results/atreen_layer2/scenario_pairwise.csv?url'
+import allSummary from '../../results/paper_comparison/scenario_summary.csv?url'
+import paperSummary from '../../results/paper_comparison/paper_comparison.csv?url'
+import paperFigure from '../../results/paper_comparison/charts/atreen_vs_paper.svg'
 import sawSummary from '../../results/saw_weights/summary.csv?url'
-import topology100 from '../../results/atreen_layer2/topologies/bs_50_100/topology_seed_2026.svg'
-import topology150 from '../../results/atreen_layer2/topologies/bs_50_150/topology_seed_2026.svg'
-import topology200 from '../../results/atreen_layer2/topologies/bs_50_200/topology_seed_2026.svg'
+import topology100 from '../../results/paper_comparison/topologies/bs_50_100/topology_seed_2026.svg'
+import topology150 from '../../results/paper_comparison/topologies/bs_50_150/topology_seed_2026.svg'
+import topology200 from '../../results/paper_comparison/topologies/bs_50_200/topology_seed_2026.svg'
 
 const parse = (text) => Papa.parse(text, {
   header: true, dynamicTyping: true, skipEmptyLines: 'greedy',
 }).data
 
 const protocolRows = parse(protocolCsv)
-const layerRows = parse(layerCsv)
-const protocolMetrics = new Set(protocolRows.map(row => row.metric))
-const baselineRows = layerRows.filter(row => row.protocol === 'ATREEN' && protocolMetrics.has(row.metric))
-const allSummary = URL.createObjectURL(new Blob([
-  '\uFEFF', Papa.unparse([...protocolRows, ...baselineRows]),
-], { type: 'text/csv;charset=utf-8' }))
-const byMetric = new Map([...layerRows, ...protocolRows].map(row => [
+const byMetric = new Map(protocolRows.map(row => [
   `${row.scenario_id}:${row.protocol}:${row.metric}`, row,
 ]))
 const weightRows = new Map(parse(sawCsv).map(row => [`${row.case}:${row.metric}`, row]))
+export const paperAtreen = parse(paperCsv).filter(row => row.protocol === 'ATREEN')
 
 export const config = runConfig
 export const weights = weightConfig.cases
@@ -57,7 +54,17 @@ export const metrics = {
   energy_consumed_at_checkpoint_j: { label: 'Energi', unit: 'J', digits: 2 },
   alive_nodes_at_checkpoint: { label: 'Node hidup', unit: 'node', digits: 1 },
 }
-export const downloads = { allSummary, layerSummary, layerPairs, sawSummary }
+function csvDownload(rows) {
+  return URL.createObjectURL(new Blob(['\uFEFF', Papa.unparse(rows)], { type: 'text/csv;charset=utf-8' }))
+}
+
+export const downloads = {
+  allSummary, paperSummary, paperFigure, sawSummary,
+  layerSummary: csvDownload(protocolRows.filter(row => ablation.includes(row.protocol))),
+  layerPairs: csvDownload(parse(pairwiseCsv).filter(row =>
+    row.baseline_protocol === ablation[0] && row.compared_protocol === ablation[1]
+  )),
+}
 export const topologies = {100: topology100, 150: topology150, 200: topology200}
 
 export function record(scenario, protocol, metric) {

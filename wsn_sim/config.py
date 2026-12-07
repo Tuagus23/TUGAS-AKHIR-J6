@@ -33,6 +33,7 @@ class SimulationConfig:
     atreen_epsilon_mp_j_per_bit_m4: float = 0.0013e-12
     # None keeps the proposal's reported single-slope radio model.
     multipath_j_per_bit_m4: float | None = None
+    atreen_paper_method: bool = False
 
     @property
     def epoch_length(self) -> int:

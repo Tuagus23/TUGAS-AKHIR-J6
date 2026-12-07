@@ -9,6 +9,7 @@ import {
   scenarioNames, scenarios, showValue, topologies, weights, weightValue,
 } from './data'
 import './styles.css'
+import { PaperComparison } from './paper'
 import { Presentation } from './presentation'
 
 const repo = 'https://github.com/Tuagus23/TUGAS-AKHIR-J6'
@@ -36,7 +37,7 @@ function SiteHeader({ scenario }) {
     <div className="shell header-inner">
       <Logo />
       <nav aria-label="Navigasi presentasi">
-        <a href="#skenario">Skenario</a><a href="#layer-2">Layer 2</a><a href="#bobot">Bobot SAW</a><a href="#metode">Metode</a>
+        <a href="#skenario">Skenario</a><a href="#paper">Paper</a><a href="#layer-2">Layer 2</a><a href="#bobot">Bobot SAW</a><a href="#metode">Metode</a>
       </nav>
       <a className="repo-link presentation-link" href={`?presentasi=1&s=${scenario}`}><MonitorPlay size={17} /> Mode Presentasi</a>
     </div>
@@ -78,7 +79,7 @@ function Hero() {
       <div className="hero">
         <div className="hero-text">
           <h1>Hasil simulasi<br /><em>jaringan sensor.</em></h1>
-          <p>Lima protokol dibandingkan pada topologi dan seed yang sama untuk melihat kapan node mati, seberapa banyak data dikirim, dan berapa energi yang terpakai.</p>
+          <p>Hasil simulasi ulang lima protokol pada topologi dan seed yang sama, dengan rekonstruksi ATREEN berdasarkan metode Mote dan Jagtap.</p>
           <a href="#skenario" className="hero-button">Jelajahi hasil <ArrowDown size={18} /></a>
         </div>
         <HeroChart />
@@ -125,7 +126,7 @@ function Explorer({scenario, choose}) {
   const hasMissing = protocols.some(name => lifetime.some(key => record(id, name, key)?.mean == null))
   return <section id="skenario" className="shell section">
     <div className="section-heading">
-      <div><h2>Perbandingan skenario</h2><p>Pilih energi awal dan posisi base station untuk melihat hasil lima protokol.</p></div>
+      <div><h2>Perbandingan skenario</h2><p>Pilih energi awal dan posisi base station untuk melihat hasil terbaru lima protokol.</p></div>
       <a className="text-link" href={downloads.allSummary} download="ringkasan-protokol.csv"><ArrowDownToLine size={17} /> Ringkasan CSV</a>
     </div>
     <div className="workspace">
@@ -206,7 +207,7 @@ function LayerTwo({ scenario }) {
         <div className="table-scroll">
           <table className="comparison-table layer-table">
             <caption className="sr-only">Perbandingan ATREEN dengan dan tanpa SAW di S{id}</caption>
-            <thead><tr><th scope="col">Metrik</th><th scope="col">ATREEN</th><th scope="col">ATREEN+Usulan</th></tr></thead>
+          <thead><tr><th scope="col">Metrik</th><th scope="col">ATREEN tanpa SAW</th><th scope="col">ATREEN<wbr />+Usulan</th></tr></thead>
             <tbody>{keys.map(key => <tr key={key}>
               <th scope="row">{titles[key] ?? metrics[key].label}</th>
               {ablation.map(name => <td key={name}>{showValue(record(id, name, key), key)}</td>)}
@@ -222,7 +223,7 @@ function LayerTwo({ scenario }) {
 function WeightSection() {
   return <section id="bobot" className="shell section">
     <div className="section-heading">
-      <div><h2>Sensitivitas bobot SAW</h2><p>Lima kombinasi diuji pada S3. Ambang awal 0,50 dan α 0,20 berlaku pada semua kombinasi.</p></div>
+      <div><h2>Arsip uji bobot SAW</h2><p>Lima kombinasi diuji pada S3 dengan metode klaster sebelum rekonstruksi. Simulasi terbaru memakai bobot B4.</p></div>
       <a className="text-link" href={downloads.sawSummary} download="bobot-saw.csv"><ArrowDownToLine size={17} /> Hasil bobot CSV</a>
     </div>
     <div className="table-scroll">
@@ -241,16 +242,18 @@ function WeightSection() {
 }
 
 function Method() {
+  const crossover = Math.sqrt(config.amplifier_j_per_bit_m2 / config.multipath_j_per_bit_m4)
   return <section className="method" id="metode">
     <div className="shell section">
       <div className="section-heading"><div><h2>Metode simulasi</h2><p>Parameter dan batas interpretasi untuk membaca hasil.</p></div></div>
       <dl className="method-grid">
         <div><dt>Data berpasangan</dt><dd>Seed {config.seed}–{config.seed + config.repetitions - 1} menentukan topologi, bacaan sensor sintetis, dan undian pemilihan cluster head.</dd></div>
         <div><dt>Jaringan</dt><dd>{config.node_count} node, area {config.area_width_m} × {config.area_height_m} m, paket {format(config.packet_bits)} bit, dan radius sensing {config.sensing_radius_m} m.</dd></div>
-        <div><dt>Radio dan berhenti</dt><dd>Model first-order dengan biaya penguat proporsional terhadap d². Simulasi berhenti saat seluruh node mati atau pada ronde {format(config.max_rounds)}.</dd></div>
+        <div><dt>Radio dan batas ronde</dt><dd>Model first-order mendukung d² dan d⁴. Semua tautan dalam skenario ini berada di bawah ambang {format(crossover, 2)} m, sehingga memakai d². Simulasi berhenti saat seluruh node mati atau pada ronde {format(config.max_rounds)}.</dd></div>
+        <div><dt>Rekonstruksi ATREEN</dt><dd>Pemilihan cluster head mengikuti Persamaan (13) dan kapasitas anggota dibagi menurut jumlah cluster head. Bentuk free-space untuk k<sub>opt</sub> diturunkan dari persamaan energi.</dd></div>
         <div><dt>Cakupan hasil</dt><dd>PDR 100% mengikuti asumsi kanal ideal. TSR menunjukkan porsi bacaan yang dipilih, sehingga keduanya menjawab pertanyaan berbeda.</dd></div>
       </dl>
-      <a className="text-link" href={repo}>Kode dan data per seed <ArrowUpRight size={16} /></a>
+      <a className="text-link" href={`${repo}/tree/main/results/paper_comparison`}>Metode dan data per seed <ArrowUpRight size={16} /></a>
       <a className="text-link method-download" href={downloads.layerSummary} download="ringkasan-layer-2.csv"><ArrowDownToLine size={16} /> Ringkasan Layer 2</a>
     </div>
   </section>
@@ -272,13 +275,13 @@ function App() {
     <a href="#skenario" className="skip-link">Langsung ke hasil</a>
     <SiteHeader scenario={id} />
     <Hero />
-    <main><Explorer scenario={scenario} choose={choose} /><LayerTwo scenario={scenario} /><WeightSection /><Method /></main>
+    <main><Explorer scenario={scenario} choose={choose} /><PaperComparison /><LayerTwo scenario={scenario} /><WeightSection /><Method /></main>
     <footer className="site-footer"><div className="shell"><Logo /><span>Presentasi tugas akhir · Simulasi jaringan sensor</span></div></footer>
   </>
 }
 
 const parameters = new URLSearchParams(location.search)
 createRoot(document.getElementById('root')).render(parameters.has('presentasi')
-  ? <Presentation start={Number(parameters.get('presentasi'))} from={Number(parameters.get('s'))} />
+  ? <Presentation start={parameters.get('presentasi')} from={Number(parameters.get('s'))} />
   : <App />
 )

@@ -13,9 +13,9 @@ Proyek ini membandingkan **LEACH, DEEC, PEGASIS, dan ATREEN+Usulan** dengan 30 s
 
 ## Web presentasi
 
-[Buka perbandingan lima protokol](https://atreen-hasil-simulasi.vercel.app). Pilih skenario untuk membandingkan LEACH, DEEC, PEGASIS, ATREEN, dan ATREEN+Usulan serta melihat pengaruh Layer 2 pada seed yang sama.
+[Buka perbandingan lima protokol](https://atreen-hasil-simulasi.vercel.app). Web memakai hasil rekonstruksi terbaru di `results/paper_comparison/`. Pilih skenario untuk membandingkan LEACH, DEEC, PEGASIS, ATREEN, dan ATREEN+Usulan serta melihat pengaruh Layer 2 pada seed yang sama.
 
-[Mode Presentasi](https://atreen-hasil-simulasi.vercel.app/?presentasi=1) berisi slide S1–S6 dan penutup Layer 2. Pindah slide dengan tombol navigasi, panah kiri dan kanan, atau Page Up dan Page Down.
+[Mode Presentasi](https://atreen-hasil-simulasi.vercel.app/?presentasi=1) berisi slide S1–S6, [perbandingan dengan paper](https://atreen-hasil-simulasi.vercel.app/?presentasi=paper), dan penutup Layer 2. Pindah slide dengan tombol navigasi, panah kiri dan kanan, atau Page Up dan Page Down.
 
 Jalankan web secara lokal dengan `npm ci` dan `npm run dev`. `npm run build` menghasilkan situs statis di `dist/`. Grafik web membaca hasil simulasi di `results/`.
 
@@ -124,6 +124,18 @@ Pembuatan grafik memerlukan Matplotlib. Kolom dengan `capped` memakai batas rond
 | Baseline threshold | T₀ = 0.50, α = 0.20 |
 
 ## Assumptions not fixed in the proposal
+
+### Rekonstruksi metode ATREEN dari paper
+
+Jalankan lima protokol dengan skenario dan seed berpasangan menggunakan:
+
+```powershell
+python .\scenario_sim.py --compare-paper --runs 30 --seed 2026 --max-rounds 6000
+```
+
+Mode ini menerapkan model radio (d²/d⁴) ke kelima protokol. ATREEN dan ATREEN+Usulan memakai pemilihan CH Persamaan (13), jumlah optimal CH sesuai rezim radio, dan keanggotaan klaster yang dibatasi. Parameter `p_opt` 0,05, koefisien multipath 0,0013 pJ/(bit·m⁴), dan aturan pembagian anggota adalah asumsi rekonstruksi. [Metode, batas reproduksi, dan hasil](results/paper_comparison/README.md) · [Perbandingan dengan paper](results/paper_comparison/paper_comparison.csv).
+
+### Konfigurasi simulasi proposal
 
 - `p_opt` is omitted. The code defaults to 0.05, the 5% cluster-head setting used in the [original LEACH paper](https://pdos.csail.mit.edu/archive/decouto/papers/heinzelman00.pdf). Set it with `--p-opt`.
 - The proposal gives the free-space amplifier coefficient but omits the multipath coefficient. Radio energy therefore defaults to the reported single-slope formula (E_{Tx}=kE_{elec}+kE_{amp}d^2). The optional CLI argument enables the (d^2/d^4) formula.

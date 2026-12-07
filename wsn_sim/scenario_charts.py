@@ -35,7 +35,7 @@ class ScenarioComparisonVisualizer:
         "LEACH": "#246395",
         "DEEC": "#128070",
         "PEGASIS": "#7350A1",
-        "ATREEN": "#246395",
+        "ATREEN": "#536B68",
         "ATREEN+Usulan": "#BC521C",
     }
     INK = "#162439"
@@ -54,7 +54,7 @@ class ScenarioComparisonVisualizer:
             (results_dir / "scenario_config.json").read_text(encoding="utf-8")
         )
         config = SimulationConfig(
-            **{f.name: metadata[f.name] for f in fields(SimulationConfig)}
+            **{f.name: metadata[f.name] for f in fields(SimulationConfig) if f.name in metadata}
         )
         with (results_dir / "scenario_summary.csv").open(
             encoding="utf-8-sig", newline=""
