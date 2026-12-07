@@ -65,7 +65,7 @@ rounded:
 spacing:
   control-gap: "8px"
   plot-gap: "10px"
-  desktop-section: "75px"
+  desktop-section: "70px"
   mobile-section: "45px"
 components:
   button-primary:
@@ -126,7 +126,7 @@ Manrope Variable sets the display and section headings. DM Sans Variable sets In
 
 ## Layout
 
-Center content in a shell up to 1,216 px wide with 50 px desktop side gutters. The opening pairs the headline and five-protocol chart. Results pair a 260 px scenario rail with a fluid comparison area. At 980 px, the gutters shrink to 27 px and the rail to 205 px. At 730 px, use 18 px gutters and stack the hero, results, Layer 2, and method grids. Scenario choices switch to two columns and metric tabs wrap. At 380 px, tighten scenario and chart rows. Let the wide weight table scroll horizontally inside its container.
+Center content in a shell up to 1,216 px wide with 50 px desktop side gutters. Keep the four section links within reach in a sticky header. The opening pairs the headline and five-protocol chart. Results pair a 236 px scenario rail with a fluid comparison area. At 980 px, the gutters shrink to 27 px and the rail to 205 px. At 730 px, use 18 px gutters and stack the hero, results, Layer 2, and method grids. Scenario choices switch to two columns and the six metric tabs sit in two rows of three. At 380 px, tighten scenario and chart rows. Let the wide weight table scroll horizontally inside its container.
 
 ## Elevation & Depth
 
@@ -141,7 +141,7 @@ Use gently rounded controls, compact square-cornered scenario tags with slight r
 - **Actions and navigation.** The main anchor uses a lime fill and a down arrow. The repository uses an outlined control with an external-link arrow. Inline result links use a directional or download icon and gain an underline on pointer hover. Keyboard focus uses a visible green outline on light surfaces and lime in the intro.
 - **Scenario choices.** Each radio row combines a scenario code, energy, and base-station coordinates. A pale green row and a filled code identify selection. The result heading repeats the active code.
 - **Metric tabs.** Use Animate UI’s built-in selection springs for the moving highlight and slide spring for panel position and height. Keep the tab controls and panels keyboard-accessible, and honor reduced motion for the tab transitions and anchor scrolling.
-- **Comparison charts.** The opening chart gives each protocol its own column and value. In the explorer, align protocol labels, bar tracks, and right-aligned values in three columns, and show standard deviation with the value. An unreached milestone uses an `NR` label and an empty track.
+- **Comparison charts.** The opening chart gives each protocol its own column and value. The columns reveal from a common baseline. In the explorer, show a fixed axis per metric, align protocol labels, tracks, and values in three columns, and show standard deviation with each result. Scenario changes interpolate bar lengths over 300 ms while values stay in place. Reduced motion uses instant lengths. An unreached milestone uses an `NR` label and an empty track.
 - **Tables.** Use horizontal rules, left-aligned metric labels, and right-aligned numeric results. A pale green row marks the reference weight combination.
 
 ## Do's and Don'ts

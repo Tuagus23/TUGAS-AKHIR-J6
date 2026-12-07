@@ -12,10 +12,16 @@ import './styles.css'
 
 const repo = 'https://github.com/Tuagus23/TUGAS-AKHIR-J6'
 const lifetime = ['FND_round', 'HND_round', 'LND_round']
+
+function maximumAcrossScenarios(metric, step) {
+  const values = scenarios.flatMap(scenario => protocols.map(name => record(scenario.scenario_id, name, metric)?.mean ?? 0))
+  return step * Math.max(1, Math.ceil(Math.max(...values) / step))
+}
+
 const groups = [
   { id: 'lifetime', label: 'Masa hidup', keys: lifetime, maximum: config.max_rounds },
-  { id: 'transmisi', label: 'Transmisi', keys: ['total_transmissions'] },
-  { id: 'energi', label: 'Energi', keys: ['network_energy_consumed_j'] },
+  { id: 'transmisi', label: 'Transmisi', keys: ['total_transmissions'], maximum: maximumAcrossScenarios('total_transmissions', 100000) },
+  { id: 'energi', label: 'Energi', keys: ['network_energy_consumed_j'], maximum: maximumAcrossScenarios('network_energy_consumed_j', 50) },
   { id: 'coverage', label: 'Coverage', keys: ['coverage_at_FND', 'coverage_at_HND', 'coverage_at_LND'], maximum: 1 },
   { id: 'pdr', label: 'PDR', keys: ['PDR'], maximum: 1 },
   { id: 'tsr', label: 'TSR', keys: ['TSR'], maximum: 1 },
@@ -23,6 +29,18 @@ const groups = [
 
 function Logo() {
   return <a className="brand" href="#"><span className="mark"><Network size={18} /></span><span>ATREEN<span className="brand-note"> / Tugas Akhir</span></span></a>
+}
+
+function SiteHeader() {
+  return <header className="site-header">
+    <div className="shell header-inner">
+      <Logo />
+      <nav aria-label="Navigasi presentasi">
+        <a href="#skenario">Skenario</a><a href="#layer-2">Layer 2</a><a href="#bobot">Bobot SAW</a><a href="#metode">Metode</a>
+      </nav>
+      <a className="repo-link" href={repo}>Repositori <ArrowUpRight size={16} /></a>
+    </div>
+  </header>
 }
 
 function HeroChart() {
@@ -41,7 +59,7 @@ function HeroChart() {
           const color = ['#8ba9c4', '#d4a183', '#bca7d8', '#91a8a0', '#b8ee8e'][index]
           return <div className="hero-column" key={name}>
             <div className="column-track">
-              <div className="column" style={{ height: `${row.mean / config.max_rounds * 100}%`, '--bar': color }}>
+              <div className="column" style={{ height: `${row.mean / config.max_rounds * 100}%`, '--bar': color, '--bar-delay': `${index * 28}ms` }}>
                 <span>{format(row.mean)}</span>
               </div>
             </div>
@@ -57,13 +75,6 @@ function HeroChart() {
 function Hero() {
   return <div className="intro">
     <div className="shell">
-      <header className="site-header">
-        <Logo />
-        <nav aria-label="Navigasi presentasi">
-          <a href="#skenario">Skenario</a><a href="#layer-2">Layer 2</a><a href="#metode">Metode</a>
-        </nav>
-        <a className="repo-link" href={repo}>Repositori <ArrowUpRight size={16} /></a>
-      </header>
       <div className="hero">
         <div className="hero-text">
           <h1>Hasil simulasi<br /><em>jaringan sensor.</em></h1>
@@ -82,18 +93,23 @@ function Hero() {
   </div>
 }
 
-function Bars({ scenario, metric, names = protocols, maximum }) {
-  const data = names.map(name => ({ name, row: record(scenario, name, metric) }))
-  const scale = maximum ?? Math.max(1, ...data.map(({ row }) => (row?.mean ?? 0) + (row?.sample_sd ?? 0))) * 1.07
+function Bars({ scenario, metric, maximum }) {
   const unit = metrics[metric].unit
   return <div className="result-bars">
-    {data.map(({name, row}) => {
+    <div className="bar-axis" aria-hidden="true">
+      <span>{unit}</span>
+      <div className="bar-ticks">{[0, maximum / 2, maximum].map(tick =>
+        <span key={tick}>{format(unit === '%' ? tick * 100 : tick)}{unit === '%' && '%'}</span>
+      )}</div>
+    </div>
+    {protocols.map(name => {
+      const row = record(scenario, name, metric)
       const missing = row?.mean == null
       const spread = row?.sample_sd * (unit === '%' ? 100 : 1)
-      return <div className="bar-row" key={name} style={{'--bar': colors[name] }}>
+      return <div className="bar-row" key={name} style={{ '--bar': colors[name], '--share': (row?.mean ?? 0) / maximum }}>
         <span className="protocol-name"><i />{name}</span>
         <span className="bar-track" aria-hidden="true">
-          {!missing && <span className="bar-fill" style={{ width: `${row.mean / scale * 100}%` }} />}
+          <span className="bar-fill" />
         </span>
         <span className={missing ? 'bar-value unavailable' : 'bar-value'}>
           <strong>{showValue(row, metric)}</strong>
@@ -123,8 +139,14 @@ function Explorer({scenario, choose}) {
         </label>)}</div>
       </fieldset>
       <div className="result">
-        <div className="result-title" aria-live="polite">
-          <span className="scenario-tag">S{id}</span><h3>{scenarioNames[id]}</h3>
+        <div className="result-title">
+          <div className="result-context" aria-live="polite">
+            <span className="scenario-tag">S{id}</span>
+            <div key={id} className="scenario-heading">
+              <h3>{scenarioNames[id]}</h3>
+              <p>{format(scenario.initial_energy_j, scenario.initial_energy_j % 1 ? 1 : 0)} J per node · BS ({scenario.base_station_x_m}, {scenario.base_station_y_m})</p>
+            </div>
+          </div>
           <a className="text-link topology-link" href={topologies[scenario.base_station_y_m]} target="_blank" rel="noreferrer">Topologi seed 2026 <ArrowUpRight size={16} /></a>
         </div>
         <Tabs defaultValue="lifetime">
@@ -144,7 +166,7 @@ function Explorer({scenario, choose}) {
             </TabsContent>)}
           </TabsContents>
         </Tabs>
-        <p className="chart-note"><CircleHelp size={16} /> Rata-rata ± simpangan baku.{hasMissing && ` NR berarti milestone belum tercapai hingga ${format(config.max_rounds)} ronde.`}</p>
+        <p className="chart-note"><CircleHelp size={16} /> Rata-rata ± simpangan baku. Skala setiap metrik tetap saat skenario diganti.{hasMissing && ` NR berarti milestone belum tercapai hingga ${format(config.max_rounds)} ronde.`}</p>
       </div>
     </div>
   </section>
@@ -152,7 +174,7 @@ function Explorer({scenario, choose}) {
 
 function LayerTwo({ scenario }) {
   const id = scenario.scenario_id
-  const keys = ['HND_round', 'LND_round', 'transmissions_at_checkpoint', 'energy_consumed_at_checkpoint_j', 'alive_nodes_at_checkpoint', 'coverage_at_HND', 'TSR']
+  const keys = [...lifetime, 'transmissions_at_checkpoint', 'energy_consumed_at_checkpoint_j', 'alive_nodes_at_checkpoint', 'coverage_at_HND', 'TSR']
   const titles = {
     transmissions_at_checkpoint: 'Transmisi hingga ronde 1.000',
     energy_consumed_at_checkpoint_j: 'Energi hingga ronde 1.000',
@@ -168,15 +190,21 @@ function LayerTwo({ scenario }) {
         <div className="layer-reading">
           <span className="scenario-tag">S{id}</span>
           <h3>{scenarioNames[id]}</h3>
-          <p>Perbandingan energi dan transmisi memakai jendela yang sama hingga ronde {format(config.comparison_round)}.</p>
-          <div className="layer-number">
-            <strong>{format(Math.abs(change(id, 'energy_consumed_at_checkpoint_j')), 1)}%</strong>
-            <span>lebih sedikit energi dengan SAW hingga ronde {format(config.comparison_round)}.</span>
+          <p>Selisih relatif terhadap ATREEN tanpa SAW hingga ronde {format(config.comparison_round)}.</p>
+          <div className="layer-numbers" key={id}>
+            <div className="layer-number">
+              <strong>{format(change(id, 'energy_consumed_at_checkpoint_j'), 1)}%</strong>
+              <span>Konsumsi energi</span>
+            </div>
+            <div className="layer-number">
+              <strong>{format(change(id, 'transmissions_at_checkpoint'), 1)}%</strong>
+              <span>Jumlah transmisi</span>
+            </div>
           </div>
           <a className="text-link" href="#skenario">Ubah skenario <ArrowRight size={17} /></a>
         </div>
         <div className="table-scroll">
-          <table className="comparison-table">
+          <table className="comparison-table layer-table">
             <caption className="sr-only">Perbandingan ATREEN dengan dan tanpa SAW di S{id}</caption>
             <thead><tr><th scope="col">Metrik</th><th scope="col">ATREEN</th><th scope="col">ATREEN+Usulan</th></tr></thead>
             <tbody>{keys.map(key => <tr key={key}>
@@ -242,6 +270,7 @@ function App() {
   }
   return <>
     <a href="#skenario" className="skip-link">Langsung ke hasil</a>
+    <SiteHeader />
     <Hero />
     <main><Explorer scenario={scenario} choose={choose} /><LayerTwo scenario={scenario} /><WeightSection /><Method /></main>
     <footer className="site-footer"><div className="shell"><Logo /><span>Presentasi tugas akhir · Simulasi jaringan sensor</span></div></footer>
