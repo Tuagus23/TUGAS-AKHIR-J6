@@ -1,0 +1,81 @@
+{
+  "node_count": 100,
+  "area_width_m": 100.0,
+  "area_height_m": 100.0,
+  "base_station_x_m": 50.0,
+  "base_station_y_m": 200.0,
+  "initial_energy_j": 2.0,
+  "electronics_j_per_bit": 5e-08,
+  "amplifier_j_per_bit_m2": 1e-10,
+  "aggregation_j_per_bit": 1e-08,
+  "packet_bits": 4000,
+  "p_opt": 0.05,
+  "max_rounds": 6000,
+  "repetitions": 30,
+  "seed": 2026,
+  "sensing_radius_m": 15.0,
+  "coverage_grid_step_m": 5.0,
+  "weights": [
+    0.4,
+    0.4,
+    0.2
+  ],
+  "threshold_t0": 0.5,
+  "threshold_alpha": 0.2,
+  "delta_data_reference": 100.0,
+  "distance_reference_m": null,
+  "atreen_epsilon_mp_j_per_bit_m4": 1.3e-15,
+  "multipath_j_per_bit_m4": null,
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "initial_energy_j": 1.0,
+      "base_station_x_m": 50.0,
+      "base_station_y_m": 200.0,
+      "duplicate_of": null
+    },
+    {
+      "scenario_id": 2,
+      "initial_energy_j": 1.5,
+      "base_station_x_m": 50.0,
+      "base_station_y_m": 200.0,
+      "duplicate_of": null
+    },
+    {
+      "scenario_id": 3,
+      "initial_energy_j": 2.0,
+      "base_station_x_m": 50.0,
+      "base_station_y_m": 200.0,
+      "duplicate_of": null
+    },
+    {
+      "scenario_id": 4,
+      "initial_energy_j": 2.0,
+      "base_station_x_m": 50.0,
+      "base_station_y_m": 150.0,
+      "duplicate_of": null
+    },
+    {
+      "scenario_id": 5,
+      "initial_energy_j": 2.0,
+      "base_station_x_m": 50.0,
+      "base_station_y_m": 100.0,
+      "duplicate_of": null
+    },
+    {
+      "scenario_id": 6,
+      "initial_energy_j": 2.0,
+      "base_station_x_m": 50.0,
+      "base_station_y_m": 200.0,
+      "duplicate_of": 3
+    }
+  ],
+  "comparison_protocols": [
+    "ATREEN",
+    "ATREEN+Usulan"
+  ],
+  "new_configurations_simulated": 5,
+  "total_unique_configurations": 5,
+  "baseline_configuration_reused": false,
+  "comparison_round": 1000
+}

@@ -35,13 +35,17 @@ class ScenarioComparisonVisualizer:
         "LEACH": "#246395",
         "DEEC": "#128070",
         "PEGASIS": "#7350A1",
+        "ATREEN": "#246395",
         "ATREEN+Usulan": "#BC521C",
     }
     INK = "#162439"
     MUTED = "#4A5B70"
 
-    def __init__(self, config: SimulationConfig) -> None:
+    def __init__(
+        self, config: SimulationConfig, comparison_round: int | None = None
+    ) -> None:
         self.config = config
+        self.comparison_round = comparison_round
 
     @classmethod
     def render_saved(cls, results_dir: Path) -> list[Path]:
@@ -56,7 +60,9 @@ class ScenarioComparisonVisualizer:
             encoding="utf-8-sig", newline=""
         ) as file:
             rows = list(csv.DictReader(file))
-        return cls(config).render(results_dir / "charts", rows, metadata["scenarios"])
+        return cls(config, metadata.get("comparison_round")).render(
+            results_dir / "charts", rows, metadata["scenarios"]
+        )
 
     def render(
         self,
@@ -106,7 +112,7 @@ class ScenarioComparisonVisualizer:
         return paths
 
     def _charts(self) -> tuple[Chart, ...]:
-        return (
+        charts = (
             Chart(
                 "lifetime_by_scenario",
                 "Masa hidup jaringan",
@@ -161,6 +167,25 @@ class ScenarioComparisonVisualizer:
                 "Data dipilih (%)",
                 "Persentase bacaan node hidup yang dipilih untuk dikirim, termasuk bacaan pemimpin.",
                 percent=True,
+            ),
+        )
+        if self.comparison_round is None:
+            return charts
+        checkpoint = self._number(self.comparison_round)
+        return charts + (
+            Chart(
+                "transmissions_at_checkpoint",
+                f"Transmisi hingga ronde {checkpoint}",
+                (("", "transmissions_at_checkpoint"),),
+                "Paket",
+                "Pengiriman data antarnode dan ke base station pada durasi yang sama.",
+            ),
+            Chart(
+                "energy_at_checkpoint",
+                f"Konsumsi energi hingga ronde {checkpoint}",
+                (("", "energy_consumed_at_checkpoint_j"),),
+                "Energi (J)",
+                "Energi yang sudah terpakai pada durasi yang sama.",
             ),
         )
 

@@ -94,6 +94,13 @@ PAIRED_METRICS = (
     "PDR",
 )
 
+CHECKPOINT_METRICS = (
+    "transmissions_at_checkpoint",
+    "energy_consumed_at_checkpoint_j",
+    "alive_nodes_at_checkpoint",
+    "alive_nodes_at_end",
+)
+
 
 class ScenarioExperimentRunner:
     """Run each unique configuration once, retaining all six scenario labels."""
@@ -103,10 +110,21 @@ class ScenarioExperimentRunner:
         base_config: SimulationConfig,
         output_dir: Path,
         protocols: tuple[Protocol, ...] | None = None,
+        *,
+        comparison_round: int | None = None,
     ) -> None:
         self.base_config = base_config
         self.output_dir = output_dir
         self.protocols = protocols or (LeachProtocol(), AtreenProposedProtocol())
+        if (
+            comparison_round is not None
+            and not 1 <= comparison_round <= base_config.max_rounds
+        ):
+            raise ValueError("comparison_round must be within the simulation")
+        self.comparison_round = comparison_round
+        self.checkpoint_metrics = (
+            CHECKPOINT_METRICS if comparison_round is not None else ()
+        )
 
     def run_and_save(self) -> list[dict[str, Any]]:
         from wsn_sim.scenario_charts import ScenarioComparisonVisualizer
@@ -120,7 +138,11 @@ class ScenarioExperimentRunner:
         for scenario in SCENARIOS:
             run_rows = summary_cache.get(scenario.cache_key)
             reused_baseline = False
-            if run_rows is None and scenario.number == 3:
+            if (
+                run_rows is None
+                and scenario.number == 3
+                and self.comparison_round is None
+            ):
                 run_rows = self._load_compatible_baseline(scenario)
                 if run_rows:
                     reused_baseline = True
@@ -163,10 +185,13 @@ class ScenarioExperimentRunner:
             "run",
             "seed",
             *SUMMARY_METRICS,
+            *self.checkpoint_metrics,
             "final_round",
         ]
         write_csv(self.output_dir / "scenario_runs.csv", run_fields, all_rows)
-        aggregate_rows = self._aggregate(all_rows)
+        aggregate_rows = self._aggregate(
+            all_rows, SUMMARY_METRICS + self.checkpoint_metrics
+        )
         write_csv(
             self.output_dir / "scenario_summary.csv",
             [
@@ -184,20 +209,21 @@ class ScenarioExperimentRunner:
             ],
             aggregate_rows,
         )
-        paired_rows = self._paired_comparison(all_rows)
-        write_csv(
-            self.output_dir / "scenario_paired_comparison.csv",
-            [
-                "scenario_id",
-                "metric",
-                "paired_n",
-                "mean_proposed_minus_leach",
-                "sample_sd_difference",
-                "percent_change_vs_leach_mean",
-            ],
-            paired_rows,
-        )
-        if len(self.protocols) > 2:
+        if {"LEACH", "ATREEN+Usulan"} <= {protocol.name for protocol in self.protocols}:
+            paired_rows = self._paired_comparison(all_rows)
+            write_csv(
+                self.output_dir / "scenario_paired_comparison.csv",
+                [
+                    "scenario_id",
+                    "metric",
+                    "paired_n",
+                    "mean_proposed_minus_leach",
+                    "sample_sd_difference",
+                    "percent_change_vs_leach_mean",
+                ],
+                paired_rows,
+            )
+        if len(self.protocols) > 2 or self.comparison_round is not None:
             self._save_pairwise_comparisons(all_rows)
 
         scenario_records = [
@@ -210,7 +236,7 @@ class ScenarioExperimentRunner:
             }
             for scenario in SCENARIOS
         ]
-        ScenarioComparisonVisualizer(self.base_config).render(
+        ScenarioComparisonVisualizer(self.base_config, self.comparison_round).render(
             self.output_dir / "charts", aggregate_rows, scenario_records
         )
         seeds = list(
@@ -238,6 +264,8 @@ class ScenarioExperimentRunner:
             {scenario.cache_key for scenario in SCENARIOS}
         )
         scenario_config["baseline_configuration_reused"] = baseline_configuration_reused
+        if self.comparison_round is not None:
+            scenario_config["comparison_round"] = self.comparison_round
         (self.output_dir / "scenario_config.json").write_text(
             json.dumps(scenario_config, indent=2), encoding="utf-8"
         )
@@ -250,9 +278,11 @@ class ScenarioExperimentRunner:
             f"BS=({scenario.base_station_x_m:g},{scenario.base_station_y_m:g}) m; "
             f"{config.repetitions} seed berpasangan."
         )
-        run_seed = partial(self._run_seed, config, self.protocols)
+        run_seed = partial(
+            self._run_seed, config, self.protocols, self.comparison_round
+        )
         run_indices = range(config.repetitions)
-        if len(self.protocols) <= 2:
+        if len(self.protocols) <= 2 and self.comparison_round is None:
             return [row for index in run_indices for row in run_seed(index)]
         workers = min(6, config.repetitions, os.cpu_count() or 1)
         with ProcessPoolExecutor(max_workers=workers) as pool:
@@ -264,12 +294,29 @@ class ScenarioExperimentRunner:
 
     @staticmethod
     def _run_seed(
-        config: SimulationConfig, protocols: tuple[Protocol, ...], run_index: int
+        config: SimulationConfig,
+        protocols: tuple[Protocol, ...],
+        comparison_round: int | None,
+        run_index: int,
     ) -> list[dict[str, object]]:
         seed = config.seed + run_index
         summaries = []
         for protocol in protocols:
-            summary = WSNSimulation(config, protocol).run(seed).summary
+            result = WSNSimulation(config, protocol).run(seed)
+            summary = result.summary
+            if comparison_round is not None:
+                last = result.trajectory[-1]
+                checkpoint = result.trajectory[
+                    min(comparison_round, len(result.trajectory)) - 1
+                ]
+                initial_energy = config.node_count * config.initial_energy_j
+                summary.update(
+                    transmissions_at_checkpoint=checkpoint["cumulative_transmissions"],
+                    energy_consumed_at_checkpoint_j=initial_energy
+                    - checkpoint["residual_energy_j"],
+                    alive_nodes_at_checkpoint=checkpoint["alive_nodes"],
+                    alive_nodes_at_end=last["alive_nodes"],
+                )
             summary["run"] = run_index + 1
             summaries.append(summary)
         return summaries
@@ -316,7 +363,9 @@ class ScenarioExperimentRunner:
         return rows
 
     @staticmethod
-    def _aggregate(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def _aggregate(
+        rows: list[dict[str, Any]], metrics: tuple[str, ...] = SUMMARY_METRICS
+    ) -> list[dict[str, Any]]:
         output = []
         for scenario_id in sorted({int(row["scenario_id"]) for row in rows}):
             scenario_runs = [
@@ -327,7 +376,7 @@ class ScenarioExperimentRunner:
                     row for row in scenario_runs if row["protocol"] == protocol
                 ]
                 first = protocol_runs[0]
-                for metric in SUMMARY_METRICS:
+                for metric in metrics:
                     values = [
                         float(row[metric])
                         for row in protocol_runs
@@ -354,7 +403,12 @@ class ScenarioExperimentRunner:
     def _save_pairwise_comparisons(self, rows: list[dict[str, Any]]) -> None:
         comparisons = []
         for baseline, compared in combinations(self.protocols, 2):
-            for row in self._paired_comparison(rows, baseline.name, compared.name):
+            for row in self._paired_comparison(
+                rows,
+                baseline.name,
+                compared.name,
+                PAIRED_METRICS + self.checkpoint_metrics,
+            ):
                 comparisons.append(
                     {
                         "baseline_protocol": baseline.name,
@@ -382,6 +436,7 @@ class ScenarioExperimentRunner:
         rows: list[dict[str, Any]],
         baseline_name: str = "LEACH",
         compared_name: str = "ATREEN+Usulan",
+        metrics: tuple[str, ...] = PAIRED_METRICS,
     ) -> list[dict[str, Any]]:
         output = []
         for scenario_id in sorted({int(row["scenario_id"]) for row in rows}):
@@ -392,7 +447,7 @@ class ScenarioExperimentRunner:
                 (str(row["protocol"]), int(row["seed"])): row for row in scenario_rows
             }
             run_ids = sorted({run for _, run in by_run})
-            for metric in PAIRED_METRICS:
+            for metric in metrics:
                 differences = []
                 baseline_values = []
                 for run_id in run_ids:

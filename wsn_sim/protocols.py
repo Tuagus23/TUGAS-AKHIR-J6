@@ -106,8 +106,10 @@ class PegasisProtocol(Protocol):
         return alive_nodes[round_index % len(alive_nodes)]
 
 
-class AtreenProposedProtocol(Protocol):
-    name = "ATREEN+Usulan"
+class AtreenProtocol(Protocol):
+    """ATREEN cluster-head selection with all members transmitting."""
+
+    name = "ATREEN"
     uses_k_opt = True
 
     def election_probability(
@@ -115,6 +117,12 @@ class AtreenProposedProtocol(Protocol):
     ) -> float:
         energy_ratio = node.energy_j / config.initial_energy_j
         return min(1.0, base_threshold * energy_ratio * k_opt)
+
+
+class AtreenProposedProtocol(AtreenProtocol):
+    """Add SAW filtering to the shared ATREEN cluster-head selection."""
+
+    name = "ATREEN+Usulan"
 
     def adaptive_threshold(
         self, mean_network_energy_j: float, config: SimulationConfig

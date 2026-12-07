@@ -7,7 +7,11 @@ import argparse
 from pathlib import Path
 
 from wsn_sim.config import SimulationConfig
-from wsn_sim.protocols import comparison_protocols
+from wsn_sim.protocols import (
+    AtreenProposedProtocol,
+    AtreenProtocol,
+    comparison_protocols,
+)
 from wsn_sim.scenario_experiment import ScenarioExperimentRunner
 
 
@@ -31,8 +35,14 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="optional multipath coefficient in pJ/(bit m^4)",
     )
-    parser.add_argument(
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument(
         "--compare-all", action="store_true", help="include DEEC and PEGASIS"
+    )
+    comparison.add_argument(
+        "--compare-layer2",
+        action="store_true",
+        help="compare ATREEN with and without SAW",
     )
     parser.add_argument(
         "--charts-only",
@@ -46,6 +56,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     output_name = "protocol_comparison" if args.compare_all else "scenarios"
+    if args.compare_layer2:
+        output_name = "atreen_layer2"
     output_dir = args.output_dir or Path(__file__).parent / "results" / output_name
     if args.charts_only:
         from wsn_sim.scenario_charts import ScenarioComparisonVisualizer
@@ -65,7 +77,13 @@ def main() -> None:
     )
     config.validate()
     protocols = comparison_protocols() if args.compare_all else None
-    ScenarioExperimentRunner(config, output_dir, protocols).run_and_save()
+    comparison_round = None
+    if args.compare_layer2:
+        protocols = (AtreenProtocol(), AtreenProposedProtocol())
+        comparison_round = min(1000, config.max_rounds)
+    ScenarioExperimentRunner(
+        config, output_dir, protocols, comparison_round=comparison_round
+    ).run_and_save()
     print(f"\nScenario results written to: {output_dir.resolve()}")
 
 

@@ -76,6 +76,16 @@ Gambar ulang grafik dari CSV yang sudah ada dengan `python .\scenario_sim.py --c
 - **DEEC** memakai rasio energi sisa terhadap rata-rata energi seluruh node awal, dengan energi nol untuk node mati. Probabilitas itu menentukan ambang dan periode rotasi tiap node. Versi ini memakai rata-rata energi aktual dari simulator dan energi awal seragam seperti skenario proyek. CH dan pengiriman anggota memakai alur cluster yang sama dengan LEACH. [Qing et al. (2006)](https://www.sciencedirect.com/science/article/abs/pii/S0140366406000727)
 - **PEGASIS** membangun rantai dari node terjauh dari BS dan menambahkan tetangga terdekat yang belum dipakai. Rantai dibangun ulang setelah node mati. Node hidup bergiliran mengirim satu paket agregat ke BS. Biaya radio dihitung per hop dan agregasi dikenakan per paket yang diterima. Token kontrol dan penyaringan tambahan untuk pemilihan leader tidak dimodelkan. [Lindsey & Raghavendra (2002)](https://ceng.usc.edu/~raghu/pegasisrev.pdf)
 
+## Pengaruh Layer 2 pada ATREEN
+
+```powershell
+python .\scenario_sim.py --compare-layer2
+```
+
+ATREEN mengirim bacaan semua anggota. ATREEN+Usulan menyaring bacaan anggota dengan SAW. Keduanya memakai algoritme pemilihan CH, topologi awal, seed data sensor, undian pemilihan CH, model radio, dan batas ronde yang sama. Keputusan SAW mengubah biaya radio sehingga energi sisa dan CH yang terpilih dapat berbeda pada ronde berikutnya.
+
+Hasil per seed, ringkasan, dan grafik tersedia di [results/atreen_layer2](results/atreen_layer2). `scenario_pairwise.csv` menghitung selisih ATREEN+Usulan dikurangi ATREEN untuk seed yang sama. Metrik pada ronde 1.000 memakai durasi yang sama, dengan angka akhir dipertahankan jika jaringan sudah mati. Jika milestone belum tercapai, CSV membiarkan nilainya kosong dan grafik menampilkannya sebagai NR.
+
 ## Sensitivitas bobot SAW
 
 Skenario B menguji lima kombinasi dari Tabel 7.3 proposal. Semua kandidat memakai parameter S3, seed 2026–2055, T₀ = 0,50, dan α = 0,20. CSV di `results/saw_weights/` memuat metrik tiap seed dan ringkasan dengan simpangan baku. Transmisi dan energi juga dicatat pada ronde 2.000 agar pembanding memakai durasi yang sama.
