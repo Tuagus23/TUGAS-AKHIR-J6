@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import csv
 import json
+import os
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, fields, replace
+from functools import partial
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -191,6 +195,8 @@ class ScenarioExperimentRunner:
             ],
             paired_rows,
         )
+        if len(self.protocols) > 2:
+            self._save_pairwise_comparisons(all_rows)
 
         scenario_records = [
             {
@@ -224,6 +230,7 @@ class ScenarioExperimentRunner:
 
         scenario_config = asdict(self.base_config)
         scenario_config["scenarios"] = scenario_records
+        scenario_config["comparison_protocols"] = [p.name for p in self.protocols]
         scenario_config["new_configurations_simulated"] = unique_runs
         scenario_config["total_unique_configurations"] = len(
             {scenario.cache_key for scenario in SCENARIOS}
@@ -241,16 +248,29 @@ class ScenarioExperimentRunner:
             f"BS=({scenario.base_station_x_m:g},{scenario.base_station_y_m:g}) m; "
             f"{config.repetitions} seed berpasangan."
         )
-        rows: list[dict[str, Any]] = []
-        for run_index in range(config.repetitions):
-            seed = config.seed + run_index
-            for protocol in self.protocols:
-                result = WSNSimulation(config, protocol).run(seed)
-                result.summary["run"] = run_index + 1
-                rows.append(result.summary)
-            if (run_index + 1) % 5 == 0 or run_index + 1 == config.repetitions:
-                print(f"  {run_index + 1}/{config.repetitions} seed selesai.")
-        return rows
+        run_seed = partial(self._run_seed, config, self.protocols)
+        run_indices = range(config.repetitions)
+        if len(self.protocols) <= 2:
+            return [row for index in run_indices for row in run_seed(index)]
+        workers = min(6, config.repetitions, os.cpu_count() or 1)
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            return [
+                row
+                for seed_rows in pool.map(run_seed, run_indices)
+                for row in seed_rows
+            ]
+
+    @staticmethod
+    def _run_seed(
+        config: SimulationConfig, protocols: tuple[Protocol, ...], run_index: int
+    ) -> list[dict[str, object]]:
+        seed = config.seed + run_index
+        summaries = []
+        for protocol in protocols:
+            summary = WSNSimulation(config, protocol).run(seed).summary
+            summary["run"] = run_index + 1
+            summaries.append(summary)
+        return summaries
 
     def _load_compatible_baseline(
         self, scenario: Scenario
@@ -281,13 +301,15 @@ class ScenarioExperimentRunner:
             )
         )
         try:
-            row_seeds = {int(row["seed"]) for row in rows}
+            observed = {(row["protocol"], int(row["seed"])) for row in rows}
         except (KeyError, ValueError):
             return None
-        if (
-            len(rows) != self.base_config.repetitions * len(self.protocols)
-            or row_seeds != expected_seeds
-        ):
+        expected = {
+            (protocol.name, seed)
+            for protocol in self.protocols
+            for seed in expected_seeds
+        }
+        if len(rows) != len(expected) or observed != expected:
             return None
         return rows
 
@@ -327,23 +349,53 @@ class ScenarioExperimentRunner:
                     )
         return output
 
+    def _save_pairwise_comparisons(self, rows: list[dict[str, Any]]) -> None:
+        comparisons = []
+        for baseline, compared in combinations(self.protocols, 2):
+            for row in self._paired_comparison(rows, baseline.name, compared.name):
+                comparisons.append(
+                    {
+                        "baseline_protocol": baseline.name,
+                        "compared_protocol": compared.name,
+                        "scenario_id": row["scenario_id"],
+                        "metric": row["metric"],
+                        "paired_n": row["paired_n"],
+                        "mean_compared_minus_baseline": row[
+                            "mean_proposed_minus_leach"
+                        ],
+                        "sample_sd_difference": row["sample_sd_difference"],
+                        "percent_change_vs_baseline_mean": row[
+                            "percent_change_vs_leach_mean"
+                        ],
+                    }
+                )
+        write_csv(
+            self.output_dir / "scenario_pairwise.csv",
+            list(comparisons[0]),
+            comparisons,
+        )
+
     @staticmethod
-    def _paired_comparison(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def _paired_comparison(
+        rows: list[dict[str, Any]],
+        baseline_name: str = "LEACH",
+        compared_name: str = "ATREEN+Usulan",
+    ) -> list[dict[str, Any]]:
         output = []
         for scenario_id in sorted({int(row["scenario_id"]) for row in rows}):
             scenario_rows = [
                 row for row in rows if int(row["scenario_id"]) == scenario_id
             ]
             by_run = {
-                (str(row["protocol"]), int(row["run"])): row for row in scenario_rows
+                (str(row["protocol"]), int(row["seed"])): row for row in scenario_rows
             }
             run_ids = sorted({run for _, run in by_run})
             for metric in PAIRED_METRICS:
                 differences = []
                 baseline_values = []
                 for run_id in run_ids:
-                    baseline = by_run.get(("LEACH", run_id))
-                    proposed = by_run.get(("ATREEN+Usulan", run_id))
+                    baseline = by_run.get((baseline_name, run_id))
+                    proposed = by_run.get((compared_name, run_id))
                     if not baseline or not proposed:
                         continue
                     if baseline.get(metric) in (None, "") or proposed.get(metric) in (

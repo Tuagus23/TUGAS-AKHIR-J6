@@ -19,3 +19,13 @@ class RunResult:
     summary: dict[str, object]
     trajectory: list[dict[str, float | int]]
     completed: bool
+
+
+@dataclass
+class RoundTraffic:
+    energy_costs_j: list[float]
+    local_transmissions: int
+    bs_transmissions: int
+    held_readings: int = 0
+    mean_score: float = 0.0
+    adaptive_threshold: float = 0.0

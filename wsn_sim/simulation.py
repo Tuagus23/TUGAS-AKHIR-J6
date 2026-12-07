@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import math
 import random
+from itertools import pairwise
 
 from wsn_sim.config import SimulationConfig
-from wsn_sim.models import Node, RunResult
-from wsn_sim.protocols import Protocol
+from wsn_sim.models import Node, RoundTraffic, RunResult
+from wsn_sim.protocols import PegasisProtocol, Protocol
 
 
 class WSNSimulation:
@@ -41,6 +42,7 @@ class WSNSimulation:
             "LND": None,
         }
         hnd_dead_target = math.ceil(self.config.node_count / 2)
+        chain: list[Node] = []
 
         for round_index in range(self.config.max_rounds):
             alive_nodes = [node for node in nodes if node.energy_j > 0.0]
@@ -58,83 +60,33 @@ class WSNSimulation:
             ]
             previous_sensor_values = current_sensor_values
 
-            k_opt = (
-                self._optimal_cluster_count(alive_nodes)
-                if self.protocol.uses_k_opt
-                else 1.0
-            )
-            cluster_heads = self._elect_cluster_heads(
-                alive_nodes, round_index, election_draws, k_opt
-            )
-            for node in cluster_heads:
-                node.last_ch_round = round_index
-            cluster_head_ids = {node.node_id for node in cluster_heads}
-            members = [
-                node for node in alive_nodes if node.node_id not in cluster_head_ids
-            ]
-
-            mean_energy_j = sum(node.energy_j for node in alive_nodes) / len(
-                alive_nodes
-            )
-            adaptive_threshold = self.protocol.adaptive_threshold(
-                mean_energy_j, self.config
-            )
-            member_counts = {node.node_id: 0 for node in cluster_heads}
-            costs_j = [0.0] * self.config.node_count
-            transmitting_members = 0
-            held_members = 0
-            score_total = 0.0
-
-            for node in members:
-                cluster_head = self._nearest_cluster_head(node, cluster_heads)
-                distance = self._distance(node, cluster_head)
-                should_transmit, score, _ = self.protocol.member_transmission_decision(
-                    node,
-                    distance,
-                    delta_data[node.node_id],
-                    adaptive_threshold,
-                    self.config,
+            if isinstance(self.protocol, PegasisProtocol):
+                if len(chain) != len(alive_nodes):
+                    chain = self.protocol.build_chain(alive_nodes, self.config)
+                leader = self.protocol.leader(alive_nodes, round_index)
+                traffic = self._pegasis_round(chain, leader)
+            else:
+                traffic = self._cluster_round(
+                    alive_nodes, round_index, election_draws, delta_data
                 )
-                if score is not None:
-                    score_total += score
-                if should_transmit:
-                    transmitting_members += 1
-                    costs_j[node.node_id] += self._tx_energy_j(distance)
-                    costs_j[cluster_head.node_id] += self._rx_energy_j()
-                    member_counts[cluster_head.node_id] += 1
-                else:
-                    held_members += 1
 
-            for cluster_head in cluster_heads:
-                # The CH aggregates its own reading and transmitted member readings.
-                packet_count = member_counts[cluster_head.node_id] + 1
-                costs_j[cluster_head.node_id] += (
-                    packet_count
-                    * self.config.packet_bits
-                    * self.config.aggregation_j_per_bit
-                )
-                distance_to_bs = math.hypot(
-                    cluster_head.x_m - self.config.base_station_x_m,
-                    cluster_head.y_m - self.config.base_station_y_m,
-                )
-                costs_j[cluster_head.node_id] += self._tx_energy_j(distance_to_bs)
-
-            member_transmissions = transmitting_members
-            ch_transmissions = len(cluster_heads)
-            transmissions_this_round = member_transmissions + ch_transmissions
+            transmissions_this_round = (
+                traffic.local_transmissions + traffic.bs_transmissions
+            )
             totals["transmissions"] += transmissions_this_round
             totals["packets_sent"] += transmissions_this_round
             # Ideal channel: all packets sent in this round are received.
             totals["packets_received"] += transmissions_this_round
             totals["readings_available"] += len(alive_nodes)
-            # A CH always forwards its own reading; members may hold theirs.
-            totals["readings_delivered"] += ch_transmissions + transmitting_members
-            totals["cluster_head_rounds"] += ch_transmissions
-            totals["held_readings"] += held_members
+            totals["readings_delivered"] += len(alive_nodes) - traffic.held_readings
+            totals["cluster_head_rounds"] += traffic.bs_transmissions
+            totals["held_readings"] += traffic.held_readings
 
             previous_energy = [node.energy_j for node in nodes]
             for node in alive_nodes:
-                node.energy_j = max(0.0, node.energy_j - costs_j[node.node_id])
+                node.energy_j = max(
+                    0.0, node.energy_j - traffic.energy_costs_j[node.node_id]
+                )
             energy_consumed_j = sum(
                 previous_energy[i] - nodes[i].energy_j for i in range(len(nodes))
             )
@@ -157,15 +109,11 @@ class WSNSimulation:
                     "alive_nodes": len(alive_after),
                     "residual_energy_j": sum(node.energy_j for node in nodes),
                     "round_energy_consumed_j": energy_consumed_j,
-                    "member_transmissions": member_transmissions,
-                    "ch_transmissions": ch_transmissions,
-                    "held_member_readings": held_members,
-                    "mean_decision_score": (
-                        score_total / len(members)
-                        if members and self.protocol.uses_k_opt
-                        else 0.0
-                    ),
-                    "adaptive_threshold": adaptive_threshold,
+                    "member_transmissions": traffic.local_transmissions,
+                    "ch_transmissions": traffic.bs_transmissions,
+                    "held_member_readings": traffic.held_readings,
+                    "mean_decision_score": traffic.mean_score,
+                    "adaptive_threshold": traffic.adaptive_threshold,
                     "cumulative_transmissions": totals["transmissions"],
                 }
             )
@@ -211,6 +159,98 @@ class WSNSimulation:
         }
         return RunResult(summary=summary, trajectory=trajectory, completed=completed)
 
+    def _cluster_round(
+        self,
+        alive_nodes: list[Node],
+        round_index: int,
+        election_draws: list[float],
+        delta_data: list[float],
+    ) -> RoundTraffic:
+        residual_energy = sum(node.energy_j for node in alive_nodes)
+        k_opt = (
+            self._optimal_cluster_count(alive_nodes)
+            if self.protocol.uses_k_opt
+            else 1.0
+        )
+        cluster_heads = self._elect_cluster_heads(
+            alive_nodes,
+            round_index,
+            election_draws,
+            k_opt,
+            residual_energy / self.config.node_count,
+        )
+        for node in cluster_heads:
+            node.last_ch_round = round_index
+        member_counts = {node.node_id: 0 for node in cluster_heads}
+        members = [node for node in alive_nodes if node.node_id not in member_counts]
+        adaptive_threshold = self.protocol.adaptive_threshold(
+            residual_energy / len(alive_nodes), self.config
+        )
+        costs_j = [0.0] * self.config.node_count
+        held_readings = 0
+        score_total = 0.0
+        for node in members:
+            head = self._nearest_cluster_head(node, cluster_heads)
+            distance = self._distance(node, head)
+            should_transmit, score, _ = self.protocol.member_transmission_decision(
+                node,
+                distance,
+                delta_data[node.node_id],
+                adaptive_threshold,
+                self.config,
+            )
+            if score is not None:
+                score_total += score
+            if should_transmit:
+                costs_j[node.node_id] += self._tx_energy_j(distance)
+                costs_j[head.node_id] += self._rx_energy_j()
+                member_counts[head.node_id] += 1
+            else:
+                held_readings += 1
+
+        for head in cluster_heads:
+            packet_count = member_counts[head.node_id] + 1
+            costs_j[head.node_id] += (
+                packet_count
+                * self.config.packet_bits
+                * self.config.aggregation_j_per_bit
+            )
+            costs_j[head.node_id] += self._tx_energy_j(self._distance_to_bs(head))
+
+        return RoundTraffic(
+            energy_costs_j=costs_j,
+            local_transmissions=len(members) - held_readings,
+            bs_transmissions=len(cluster_heads),
+            held_readings=held_readings,
+            mean_score=score_total / len(members)
+            if members and self.protocol.uses_k_opt
+            else 0.0,
+            adaptive_threshold=adaptive_threshold,
+        )
+
+    def _pegasis_round(self, chain: list[Node], leader: Node) -> RoundTraffic:
+        costs_j = [0.0] * self.config.node_count
+        leader_index = chain.index(leader)
+        for index, (left, right) in enumerate(pairwise(chain)):
+            sender, receiver = (left, right) if index < leader_index else (right, left)
+            costs_j[sender.node_id] += self._tx_energy_j(
+                self._distance(sender, receiver)
+            )
+            costs_j[receiver.node_id] += self._rx_energy_j()
+            costs_j[receiver.node_id] += (
+                self.config.packet_bits * self.config.aggregation_j_per_bit
+            )
+        costs_j[leader.node_id] += self._tx_energy_j(self._distance_to_bs(leader))
+        return RoundTraffic(
+            costs_j, local_transmissions=len(chain) - 1, bs_transmissions=1
+        )
+
+    def _distance_to_bs(self, node: Node) -> float:
+        return math.hypot(
+            node.x_m - self.config.base_station_x_m,
+            node.y_m - self.config.base_station_y_m,
+        )
+
     def _create_nodes(self, rng: random.Random) -> list[Node]:
         return [
             Node(
@@ -229,19 +269,18 @@ class WSNSimulation:
         round_index: int,
         election_draws: list[float],
         k_opt: float,
+        mean_energy_j: float,
     ) -> list[Node]:
-        epoch = self.config.epoch_length
-        eligible = [
-            node for node in alive_nodes if round_index - node.last_ch_round >= epoch
-        ]
-        phase = round_index % epoch
-        base_threshold = self.config.p_opt / (1.0 - self.config.p_opt * phase)
+        eligible = []
         cluster_heads = []
-        for node in eligible:
-            probability = self.protocol.election_probability(
-                base_threshold, node, k_opt, self.config
+        for node in alive_nodes:
+            epoch, threshold = self.protocol.election_parameters(
+                node, round_index, mean_energy_j, k_opt, self.config
             )
-            if election_draws[node.node_id] < probability:
+            if node.last_ch_round >= 0 and round_index - node.last_ch_round < epoch:
+                continue
+            eligible.append(node)
+            if election_draws[node.node_id] < threshold:
                 cluster_heads.append(node)
 
         if not cluster_heads:

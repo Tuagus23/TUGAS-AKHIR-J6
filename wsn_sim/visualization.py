@@ -418,7 +418,8 @@ class TopologyVisualizer:
             f'<text x="42" y="{top + plot_height / 2:.1f}" transform="rotate(-90 42 {top + plot_height / 2:.1f})" text-anchor="middle" class="tick">y (m)</text>'
         )
         svg.append(
-            f'<text x="55" y="{height - 23}" class="sub">Posisi dibuat dari seed ini; topologi yang sama dipakai oleh kedua protokol.</text>'
+            f'<text x="55" y="{height - 23}" class="sub">'
+            "Posisi awal ini dipakai bersama oleh protokol yang dibandingkan.</text>"
         )
         svg.append("</g>")
         svg.append("</svg>")
@@ -428,7 +429,12 @@ class TopologyVisualizer:
 class ScenarioComparisonVisualizer:
     """Render metric charts comparing protocol results across scenarios."""
 
-    COLORS: ClassVar[dict[str, str]] = ComparisonDashboard.COLORS
+    COLORS: ClassVar[dict[str, str]] = {
+        "LEACH": ComparisonDashboard.COLORS["LEACH"],
+        "DEEC": "#0E776D",
+        "PEGASIS": "#75539A",
+        "ATREEN+Usulan": ComparisonDashboard.COLORS["ATREEN+Usulan"],
+    }
 
     def __init__(self, config: SimulationConfig) -> None:
         self.config = config
@@ -449,7 +455,9 @@ class ScenarioComparisonVisualizer:
             if row.get("mean") not in (None, "")
             and row.get("sample_sd") not in (None, "")
         }
-        protocol_names = ["LEACH", "ATREEN+Usulan"]
+        present = {str(row["protocol"]) for row in aggregate_rows}
+        protocol_names = [name for name in self.COLORS if name in present]
+        protocol_names.extend(sorted(present - self.COLORS.keys()))
         specs = [
             {
                 "filename": "lifetime_by_scenario.svg",
@@ -469,7 +477,7 @@ class ScenarioComparisonVisualizer:
                         "Total transmisi", "total_transmissions", "Paket", 120000, 30000
                     )
                 ],
-                "note": "Jumlah transmisi anggota→CH ditambah CH→BS.",
+                "note": "Jumlah pengiriman data antarnode ditambah pengiriman ke BS.",
             },
             {
                 "filename": "energy_by_scenario.svg",
@@ -608,7 +616,10 @@ class ScenarioComparisonVisualizer:
         svg = [
             f'<svg class="scenario-chart" xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="scenario-title scenario-desc">',
             f'<title id="scenario-title">{escape(spec["title"])}</title>',
-            f'<desc id="scenario-desc">Grafik batang berkelompok membandingkan LEACH dan ATREEN+Usulan pada enam skenario dan {self.config.repetitions} seed berpasangan.</desc>',
+            (
+                f'<desc id="scenario-desc">Grafik batang untuk {escape(", ".join(protocols))} '
+                f"dengan {self.config.repetitions} seed berpasangan.</desc>"
+            ),
             '<rect width="100%" height="100%" fill="#FFFFFF"/>',
             f"<style>{style}</style>",
             f'<text x="56" y="48" class="title">{escape(spec["title"])}</text>',
@@ -616,7 +627,7 @@ class ScenarioComparisonVisualizer:
         ]
         self._draw_legend(svg, protocols)
         group_width = plot_width / max(1, len(scenarios))
-        bar_width = min(48.0, group_width / 4.5)
+        bar_width = min(48.0, group_width / max(4.5, len(protocols) * 1.38))
         separation = bar_width * 1.3
 
         for panel_index, panel in enumerate(spec["panels"]):
@@ -742,7 +753,7 @@ class ScenarioComparisonVisualizer:
         path.write_text("\n".join(svg), encoding="utf-8")
 
     def _draw_legend(self, svg: list[str], protocols: list[str]) -> None:
-        x = 1110
+        x = 1490 - 190 * len(protocols)
         for protocol in protocols:
             color = self.COLORS.get(protocol, "#68788A")
             svg.append(

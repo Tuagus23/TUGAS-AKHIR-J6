@@ -53,6 +53,17 @@ Skenario 6 tetap tercatat sebagai baris tersendiri, tetapi memakai ulang hasil s
 
 Jika suatu milestone tidak tercapai sebelum batas ronde, nilai ringkasannya dibiarkan kosong dengan `runs_with_value = 0`, dan grafik menandainya `NR`.
 
+## Perbandingan LEACH, DEEC, PEGASIS, dan ATREEN+Usulan
+
+```powershell
+python .\scenario_sim.py --compare-all
+```
+
+Keempat protokol memakai seed, topologi awal, parameter radio, dan batas ronde yang sama pada setiap konfigurasi S1–S5. S6 memakai hasil S3. Hasil tersedia di `results/protocol_comparison/`, termasuk `scenario_pairwise.csv` untuk selisih metrik antarprotokol pada seed yang sama.
+
+- **DEEC** memakai rasio energi sisa terhadap rata-rata energi seluruh node awal, dengan energi nol untuk node mati. Probabilitas itu menentukan ambang dan periode rotasi tiap node. Versi ini memakai rata-rata energi aktual dari simulator dan energi awal seragam seperti skenario proyek. CH dan pengiriman anggota memakai alur cluster yang sama dengan LEACH. [Qing et al. (2006)](https://www.sciencedirect.com/science/article/abs/pii/S0140366406000727)
+- **PEGASIS** membangun rantai dari node terjauh dari BS dan menambahkan tetangga terdekat yang belum dipakai. Rantai dibangun ulang setelah node mati. Node hidup bergiliran mengirim satu paket agregat ke BS. Biaya radio dihitung per hop dan agregasi dikenakan per paket yang diterima. Token kontrol dan penyaringan tambahan untuk pemilihan leader tidak dimodelkan. [Lindsey & Raghavendra (2002)](https://ceng.usc.edu/~raghu/pegasisrev.pdf)
+
 ## Sensitivitas bobot SAW
 
 Skenario B menguji lima kombinasi dari Tabel 7.3 proposal. Semua kandidat memakai parameter S3, seed 2026–2055, T₀ = 0,50, dan α = 0,20. CSV di `results/saw_weights/` memuat metrik tiap seed dan ringkasan dengan simpangan baku. Transmisi dan energi juga dicatat pada ronde 2.000 agar pembanding memakai durasi yang sama.
@@ -134,6 +145,6 @@ T_{min}(r)=0.50[1+0.20(1-\bar E(r)/E_0)].
 - `results/scenarios/charts/`: separate bar charts comparing the six scenarios.
 - `results/scenarios/topologies/`: per-seed topologies grouped by BS position; E₀ does not change node coordinates.
 
-FND, HND, and LND are the first rounds where at least 1, 50, and 100 nodes have died. Total transmissions count member-to-CH plus CH-to-BS packets. TSR is delivered source readings divided by available readings. PDR is received packets divided by sent packets.
+FND, HND, and LND are the first rounds where at least 1, 50, and 100 nodes have died. Total transmissions count data packets sent between nodes plus data packets sent to the BS. In PEGASIS these are chain hops and leader-to-BS transmissions. Its leader is counted in the existing `mean_cluster_heads_per_round` field as the node responsible for forwarding to the BS. TSR is delivered source readings divided by available readings. PDR is received packets divided by sent packets.
 
 At LND, total energy consumed is 200 J by construction because every node has depleted its 2 J battery. Use mean energy consumed per round, energy curves, or cumulative energy at a shared round to compare efficiency.

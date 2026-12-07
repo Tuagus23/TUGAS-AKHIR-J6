@@ -7,12 +7,13 @@ import argparse
 from pathlib import Path
 
 from wsn_sim.config import SimulationConfig
+from wsn_sim.protocols import comparison_protocols
 from wsn_sim.scenario_experiment import ScenarioExperimentRunner
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Compare LEACH and ATREEN+Usulan across the six supplied scenarios."
+        description="Compare WSN protocols across the six supplied scenarios."
     )
     parser.add_argument(
         "--runs", type=int, default=30, help="paired Monte Carlo repetitions"
@@ -31,10 +32,9 @@ def parse_args() -> argparse.Namespace:
         help="optional multipath coefficient in pJ/(bit m^4)",
     )
     parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=Path(__file__).parent / "results" / "scenarios",
+        "--compare-all", action="store_true", help="include DEEC and PEGASIS"
     )
+    parser.add_argument("--output-dir", type=Path)
     return parser.parse_args()
 
 
@@ -50,8 +50,11 @@ def main() -> None:
         atreen_epsilon_mp_j_per_bit_m4=epsilon_mp or 0.0013e-12,
     )
     config.validate()
-    ScenarioExperimentRunner(config, args.output_dir).run_and_save()
-    print(f"\nScenario results written to: {args.output_dir.resolve()}")
+    output_name = "protocol_comparison" if args.compare_all else "scenarios"
+    output_dir = args.output_dir or Path(__file__).parent / "results" / output_name
+    protocols = comparison_protocols() if args.compare_all else None
+    ScenarioExperimentRunner(config, output_dir, protocols).run_and_save()
+    print(f"\nScenario results written to: {output_dir.resolve()}")
 
 
 if __name__ == "__main__":
