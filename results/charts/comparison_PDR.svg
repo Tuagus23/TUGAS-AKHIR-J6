@@ -1,0 +1,39 @@
+<svg class="metric-chart" xmlns="http://www.w3.org/2000/svg" width="1020" height="640" viewBox="0 0 1020 640" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Packet Delivery Ratio (PDR)</title>
+<desc id="chart-desc">Grafik batang perbandingan LEACH dan ATREEN+Usulan, rata-rata dari 30 seed. Garis galat menunjukkan satu simpangan baku sampel.</desc>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<style>.metric-chart text{font-family:Arial,sans-serif;fill:#16263B}.metric-chart .title{font-size:30px;font-weight:700}.metric-chart .subtitle{font-size:16px;fill:#51657D}.metric-chart .tick{font-size:13px;fill:#596D83}.metric-chart .category{font-size:14px;font-weight:600}.metric-chart .value{font-size:14px;font-weight:700}.metric-chart .note{font-size:13px;fill:#41566F}.metric-chart .grid{stroke:#E3E9F1;stroke-width:1}</style>
+<text x="56" y="52" class="title">Packet Delivery Ratio (PDR)</text>
+<text x="56" y="82" class="subtitle">Rata-rata ± simpangan baku · 30 seed berpasangan</text>
+<rect x="690" y="105" width="17" height="17" rx="3" fill="#245A9B"/>
+<text x="715" y="119" class="subtitle">LEACH</text>
+<rect x="880" y="105" width="17" height="17" rx="3" fill="#D96B19"/>
+<text x="905" y="119" class="subtitle">ATREEN+Usulan</text>
+<line x1="125" y1="490.0" x2="975" y2="490.0" class="grid"/>
+<text x="113" y="494.0" text-anchor="end" class="tick">0%</text>
+<line x1="125" y1="415.0" x2="975" y2="415.0" class="grid"/>
+<text x="113" y="419.0" text-anchor="end" class="tick">25%</text>
+<line x1="125" y1="340.0" x2="975" y2="340.0" class="grid"/>
+<text x="113" y="344.0" text-anchor="end" class="tick">50%</text>
+<line x1="125" y1="265.0" x2="975" y2="265.0" class="grid"/>
+<text x="113" y="269.0" text-anchor="end" class="tick">75%</text>
+<line x1="125" y1="190.0" x2="975" y2="190.0" class="grid"/>
+<text x="113" y="194.0" text-anchor="end" class="tick">100%</text>
+<line x1="125" y1="160" x2="125" y2="490" stroke="#718399" stroke-width="1.2"/>
+<line x1="125" y1="490" x2="975" y2="490" stroke="#718399" stroke-width="1.2"/>
+<text x="36" y="325.0" transform="rotate(-90 36 325.0)" text-anchor="middle" class="tick">Persen</text>
+<rect x="447.9" y="190.0" width="88.0" height="300.0" rx="3" fill="#245A9B"/>
+<line x1="491.9" y1="190.0" x2="491.9" y2="190.0" stroke="#1D2D40" stroke-width="1.7"/>
+<line x1="484.9" y1="190.0" x2="498.9" y2="190.0" stroke="#1D2D40" stroke-width="1.7"/>
+<line x1="484.9" y1="190.0" x2="498.9" y2="190.0" stroke="#1D2D40" stroke-width="1.7"/>
+<text x="491.9" y="181.0" text-anchor="middle" class="value">100,0%</text>
+<rect x="564.1" y="190.0" width="88.0" height="300.0" rx="3" fill="#D96B19"/>
+<line x1="608.1" y1="190.0" x2="608.1" y2="190.0" stroke="#1D2D40" stroke-width="1.7"/>
+<line x1="601.1" y1="190.0" x2="615.1" y2="190.0" stroke="#1D2D40" stroke-width="1.7"/>
+<line x1="601.1" y1="190.0" x2="615.1" y2="190.0" stroke="#1D2D40" stroke-width="1.7"/>
+<text x="608.1" y="181.0" text-anchor="middle" class="value">100,0%</text>
+<text x="550.0" y="519" text-anchor="middle" class="category">Rata-rata simulasi</text>
+<text x="56" y="565" class="note">Paket diterima ÷ paket dikirim; kanal simulasi dianggap ideal.</text>
+<text x="56" y="595" class="note">Batang = rata-rata · garis galat = ±1 SD · sumbu dimulai dari nol.</text>
+<text x="975" y="595" text-anchor="end" class="note">Jumlah run: 30</text>
+</svg>

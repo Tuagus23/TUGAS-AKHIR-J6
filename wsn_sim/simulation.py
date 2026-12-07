@@ -1,0 +1,324 @@
+"""Shared WSN round mechanics, independent of the routing protocol."""
+
+from __future__ import annotations
+
+import math
+import random
+
+from wsn_sim.config import SimulationConfig
+from wsn_sim.models import Node, RunResult
+from wsn_sim.protocols import Protocol
+
+
+class WSNSimulation:
+    """Run one protocol on one reproducible network realization."""
+
+    def __init__(self, config: SimulationConfig, protocol: Protocol) -> None:
+        self.config = config
+        self.protocol = protocol
+
+    def run(self, seed: int) -> RunResult:
+        topology_rng = random.Random(seed)
+        election_rng = random.Random(seed + 1_000_003)
+        sensor_rng = random.Random(seed + 2_000_033)
+        nodes = self._create_nodes(topology_rng)
+        previous_sensor_values = [sensor_rng.uniform(0.0, 100.0) for _ in nodes]
+
+        trajectory: list[dict[str, float | int]] = []
+        totals = {
+            "transmissions": 0,
+            "readings_available": 0,
+            "readings_delivered": 0,
+            "packets_sent": 0,
+            "packets_received": 0,
+            "cluster_head_rounds": 0,
+            "held_readings": 0,
+        }
+        milestones: dict[str, int | None] = {"FND": None, "HND": None, "LND": None}
+        coverage_at: dict[str, float | None] = {
+            "FND": None,
+            "HND": None,
+            "LND": None,
+        }
+        hnd_dead_target = math.ceil(self.config.node_count / 2)
+
+        for round_index in range(self.config.max_rounds):
+            alive_nodes = [node for node in nodes if node.energy_j > 0.0]
+            if not alive_nodes:
+                break
+
+            election_draws = [election_rng.random() for _ in nodes]
+            if round_index == 0:
+                current_sensor_values = previous_sensor_values[:]
+            else:
+                current_sensor_values = [sensor_rng.uniform(0.0, 100.0) for _ in nodes]
+            delta_data = [
+                abs(current_sensor_values[i] - previous_sensor_values[i])
+                for i in range(len(nodes))
+            ]
+            previous_sensor_values = current_sensor_values
+
+            k_opt = (
+                self._optimal_cluster_count(alive_nodes)
+                if self.protocol.uses_k_opt
+                else 1.0
+            )
+            cluster_heads = self._elect_cluster_heads(
+                alive_nodes, round_index, election_draws, k_opt
+            )
+            for node in cluster_heads:
+                node.last_ch_round = round_index
+            cluster_head_ids = {node.node_id for node in cluster_heads}
+            members = [
+                node for node in alive_nodes if node.node_id not in cluster_head_ids
+            ]
+
+            mean_energy_j = sum(node.energy_j for node in alive_nodes) / len(
+                alive_nodes
+            )
+            adaptive_threshold = self.protocol.adaptive_threshold(
+                mean_energy_j, self.config
+            )
+            member_counts = {node.node_id: 0 for node in cluster_heads}
+            costs_j = [0.0] * self.config.node_count
+            transmitting_members = 0
+            held_members = 0
+            score_total = 0.0
+
+            for node in members:
+                cluster_head = self._nearest_cluster_head(node, cluster_heads)
+                distance = self._distance(node, cluster_head)
+                should_transmit, score, _ = self.protocol.member_transmission_decision(
+                    node,
+                    distance,
+                    delta_data[node.node_id],
+                    adaptive_threshold,
+                    self.config,
+                )
+                if score is not None:
+                    score_total += score
+                if should_transmit:
+                    transmitting_members += 1
+                    costs_j[node.node_id] += self._tx_energy_j(distance)
+                    costs_j[cluster_head.node_id] += self._rx_energy_j()
+                    member_counts[cluster_head.node_id] += 1
+                else:
+                    held_members += 1
+
+            for cluster_head in cluster_heads:
+                # The CH aggregates its own reading and transmitted member readings.
+                packet_count = member_counts[cluster_head.node_id] + 1
+                costs_j[cluster_head.node_id] += (
+                    packet_count
+                    * self.config.packet_bits
+                    * self.config.aggregation_j_per_bit
+                )
+                distance_to_bs = math.hypot(
+                    cluster_head.x_m - self.config.base_station_x_m,
+                    cluster_head.y_m - self.config.base_station_y_m,
+                )
+                costs_j[cluster_head.node_id] += self._tx_energy_j(distance_to_bs)
+
+            member_transmissions = transmitting_members
+            ch_transmissions = len(cluster_heads)
+            transmissions_this_round = member_transmissions + ch_transmissions
+            totals["transmissions"] += transmissions_this_round
+            totals["packets_sent"] += transmissions_this_round
+            # Ideal channel: all packets sent in this round are received.
+            totals["packets_received"] += transmissions_this_round
+            totals["readings_available"] += len(alive_nodes)
+            # A CH always forwards its own reading; members may hold theirs.
+            totals["readings_delivered"] += ch_transmissions + transmitting_members
+            totals["cluster_head_rounds"] += ch_transmissions
+            totals["held_readings"] += held_members
+
+            previous_energy = [node.energy_j for node in nodes]
+            for node in alive_nodes:
+                node.energy_j = max(0.0, node.energy_j - costs_j[node.node_id])
+            energy_consumed_j = sum(
+                previous_energy[i] - nodes[i].energy_j for i in range(len(nodes))
+            )
+            alive_after = [node for node in nodes if node.energy_j > 0.0]
+            dead_count = self.config.node_count - len(alive_after)
+            round_number = round_index + 1
+
+            for label, target in (
+                ("FND", 1),
+                ("HND", hnd_dead_target),
+                ("LND", self.config.node_count),
+            ):
+                if milestones[label] is None and dead_count >= target:
+                    milestones[label] = round_number
+                    coverage_at[label] = self._coverage_fraction(alive_after)
+
+            trajectory.append(
+                {
+                    "round": round_number,
+                    "alive_nodes": len(alive_after),
+                    "residual_energy_j": sum(node.energy_j for node in nodes),
+                    "round_energy_consumed_j": energy_consumed_j,
+                    "member_transmissions": member_transmissions,
+                    "ch_transmissions": ch_transmissions,
+                    "held_member_readings": held_members,
+                    "mean_decision_score": (
+                        score_total / len(members)
+                        if members and self.protocol.uses_k_opt
+                        else 0.0
+                    ),
+                    "adaptive_threshold": adaptive_threshold,
+                    "cumulative_transmissions": totals["transmissions"],
+                }
+            )
+            if not alive_after:
+                break
+
+        final_energy_j = sum(node.energy_j for node in nodes)
+        energy_consumed_j = (
+            self.config.node_count * self.config.initial_energy_j - final_energy_j
+        )
+        completed = milestones["LND"] is not None
+        summary: dict[str, object] = {
+            "protocol": self.protocol.name,
+            "run": 0,
+            "seed": seed,
+            "final_round": len(trajectory),
+            "FND_round": milestones["FND"],
+            "HND_round": milestones["HND"],
+            "LND_round": milestones["LND"],
+            "total_transmissions": totals["transmissions"],
+            "network_energy_consumed_j": energy_consumed_j,
+            "mean_energy_consumed_per_round_j": (
+                energy_consumed_j / len(trajectory) if trajectory else 0.0
+            ),
+            "final_residual_energy_j": final_energy_j,
+            "TSR": (
+                totals["readings_delivered"] / totals["readings_available"]
+                if totals["readings_available"]
+                else 0.0
+            ),
+            "PDR": (
+                totals["packets_received"] / totals["packets_sent"]
+                if totals["packets_sent"]
+                else 0.0
+            ),
+            "mean_cluster_heads_per_round": (
+                totals["cluster_head_rounds"] / len(trajectory) if trajectory else 0.0
+            ),
+            "held_readings": totals["held_readings"],
+            "coverage_at_FND": coverage_at["FND"],
+            "coverage_at_HND": coverage_at["HND"],
+            "coverage_at_LND": coverage_at["LND"],
+        }
+        return RunResult(summary=summary, trajectory=trajectory, completed=completed)
+
+    def _create_nodes(self, rng: random.Random) -> list[Node]:
+        return [
+            Node(
+                node_id=node_id,
+                x_m=rng.random() * self.config.area_width_m,
+                y_m=rng.random() * self.config.area_height_m,
+                energy_j=self.config.initial_energy_j,
+                last_ch_round=-self.config.epoch_length,
+            )
+            for node_id in range(self.config.node_count)
+        ]
+
+    def _elect_cluster_heads(
+        self,
+        alive_nodes: list[Node],
+        round_index: int,
+        election_draws: list[float],
+        k_opt: float,
+    ) -> list[Node]:
+        epoch = self.config.epoch_length
+        eligible = [
+            node for node in alive_nodes if round_index - node.last_ch_round >= epoch
+        ]
+        phase = round_index % epoch
+        base_threshold = self.config.p_opt / (1.0 - self.config.p_opt * phase)
+        cluster_heads = []
+        for node in eligible:
+            probability = self.protocol.election_probability(
+                base_threshold, node, k_opt, self.config
+            )
+            if election_draws[node.node_id] < probability:
+                cluster_heads.append(node)
+
+        if not cluster_heads:
+            # Keep the round defined if random election returns no CH.
+            pool = eligible or alive_nodes
+            cluster_heads = [min(pool, key=lambda node: election_draws[node.node_id])]
+        return cluster_heads
+
+    def _optimal_cluster_count(self, alive_nodes: list[Node]) -> float:
+        mean_distance_sq = sum(
+            (node.x_m - self.config.base_station_x_m) ** 2
+            + (node.y_m - self.config.base_station_y_m) ** 2
+            for node in alive_nodes
+        ) / len(alive_nodes)
+        field_side_m = max(self.config.area_width_m, self.config.area_height_m)
+        return (
+            math.sqrt(self.config.node_count / (2.0 * math.pi))
+            * math.sqrt(
+                self.config.amplifier_j_per_bit_m2
+                / self.config.atreen_epsilon_mp_j_per_bit_m4
+            )
+            * field_side_m
+            / max(mean_distance_sq, 1e-12)
+        )
+
+    def _nearest_cluster_head(self, node: Node, cluster_heads: list[Node]) -> Node:
+        return min(
+            cluster_heads,
+            key=lambda candidate: (
+                (node.x_m - candidate.x_m) ** 2 + (node.y_m - candidate.y_m) ** 2
+            ),
+        )
+
+    @staticmethod
+    def _distance(first: Node, second: Node) -> float:
+        return math.hypot(first.x_m - second.x_m, first.y_m - second.y_m)
+
+    def _tx_energy_j(self, distance_m: float) -> float:
+        config = self.config
+        electronics_j = config.packet_bits * config.electronics_j_per_bit
+        if config.multipath_j_per_bit_m4 is None:
+            amplifier_j = (
+                config.packet_bits * config.amplifier_j_per_bit_m2 * distance_m**2
+            )
+        else:
+            d0_m = math.sqrt(
+                config.amplifier_j_per_bit_m2 / config.multipath_j_per_bit_m4
+            )
+            if distance_m < d0_m:
+                amplifier_j = (
+                    config.packet_bits * config.amplifier_j_per_bit_m2 * distance_m**2
+                )
+            else:
+                amplifier_j = (
+                    config.packet_bits * config.multipath_j_per_bit_m4 * distance_m**4
+                )
+        return electronics_j + amplifier_j
+
+    def _rx_energy_j(self) -> float:
+        return self.config.packet_bits * self.config.electronics_j_per_bit
+
+    def _coverage_fraction(self, alive_nodes: list[Node]) -> float:
+        nx = max(
+            1, math.ceil(self.config.area_width_m / self.config.coverage_grid_step_m)
+        )
+        ny = max(
+            1, math.ceil(self.config.area_height_m / self.config.coverage_grid_step_m)
+        )
+        radius_sq = self.config.sensing_radius_m**2
+        covered = 0
+        for gy in range(ny):
+            y = (gy + 0.5) * self.config.area_height_m / ny
+            for gx in range(nx):
+                x = (gx + 0.5) * self.config.area_width_m / nx
+                if any(
+                    (x - node.x_m) ** 2 + (y - node.y_m) ** 2 <= radius_sq
+                    for node in alive_nodes
+                ):
+                    covered += 1
+        return covered / (nx * ny)

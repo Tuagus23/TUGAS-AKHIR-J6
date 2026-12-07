@@ -1,0 +1,84 @@
+{
+  "config": {
+    "node_count": 100,
+    "area_width_m": 100.0,
+    "area_height_m": 100.0,
+    "base_station_x_m": 50.0,
+    "base_station_y_m": 200.0,
+    "initial_energy_j": 2.0,
+    "electronics_j_per_bit": 5e-08,
+    "amplifier_j_per_bit_m2": 1e-10,
+    "aggregation_j_per_bit": 1e-08,
+    "packet_bits": 4000,
+    "p_opt": 0.05,
+    "max_rounds": 6000,
+    "repetitions": 30,
+    "seed": 2026,
+    "sensing_radius_m": 15.0,
+    "coverage_grid_step_m": 5.0,
+    "weights": [
+      0.4,
+      0.4,
+      0.2
+    ],
+    "threshold_t0": 0.5,
+    "threshold_alpha": 0.2,
+    "delta_data_reference": 100.0,
+    "distance_reference_m": null,
+    "atreen_epsilon_mp_j_per_bit_m4": 1.3e-15,
+    "multipath_j_per_bit_m4": null
+  },
+  "comparison_round": 2000,
+  "weight_order": [
+    "energy",
+    "data_change",
+    "distance"
+  ],
+  "cases": [
+    {
+      "code": "B1",
+      "label": "Energi",
+      "weights": [
+        0.6,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "code": "B2",
+      "label": "Data",
+      "weights": [
+        0.2,
+        0.6,
+        0.2
+      ]
+    },
+    {
+      "code": "B3",
+      "label": "Jarak",
+      "weights": [
+        0.2,
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "code": "B4",
+      "label": "Baseline",
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "code": "B5",
+      "label": "Alternatif",
+      "weights": [
+        0.4,
+        0.3,
+        0.3
+      ]
+    }
+  ]
+}
