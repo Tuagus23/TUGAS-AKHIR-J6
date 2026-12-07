@@ -34,12 +34,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--compare-all", action="store_true", help="include DEEC and PEGASIS"
     )
+    parser.add_argument(
+        "--charts-only",
+        action="store_true",
+        help="redraw charts from the saved results",
+    )
     parser.add_argument("--output-dir", type=Path)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    output_name = "protocol_comparison" if args.compare_all else "scenarios"
+    output_dir = args.output_dir or Path(__file__).parent / "results" / output_name
+    if args.charts_only:
+        from wsn_sim.scenario_charts import ScenarioComparisonVisualizer
+
+        paths = ScenarioComparisonVisualizer.render_saved(output_dir)
+        print(f"Redrew {len(paths)} charts in {output_dir.resolve() / 'charts'}")
+        return
+
     epsilon_mp = args.epsilon_mp_pj * 1e-12 if args.epsilon_mp_pj is not None else None
     config = SimulationConfig(
         p_opt=args.p_opt,
@@ -50,8 +64,6 @@ def main() -> None:
         atreen_epsilon_mp_j_per_bit_m4=epsilon_mp or 0.0013e-12,
     )
     config.validate()
-    output_name = "protocol_comparison" if args.compare_all else "scenarios"
-    output_dir = args.output_dir or Path(__file__).parent / "results" / output_name
     protocols = comparison_protocols() if args.compare_all else None
     ScenarioExperimentRunner(config, output_dir, protocols).run_and_save()
     print(f"\nScenario results written to: {output_dir.resolve()}")

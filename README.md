@@ -1,6 +1,15 @@
-# LEACH vs ATREEN+Usulan
+# Simulasi jaringan sensor nirkabel
 
-This project compares the LEACH baseline with the proposal's ATREEN cluster-head selection and SAW transmit/hold rule. It uses Python's standard library and runs 30 paired Monte Carlo repetitions with the same topology, sensor readings, and election random draws for both methods.
+Proyek ini membandingkan **LEACH, DEEC, PEGASIS, dan ATREEN+Usulan** dengan 30 seed berpasangan pada setiap skenario. ATREEN+Usulan memakai seleksi *cluster head* ATREEN dan keputusan kirim atau tahan berbasis SAW.
+
+![Perbandingan FND, HND, dan LND untuk empat protokol](results/protocol_comparison/charts/lifetime_by_scenario.svg)
+
+[Total transmisi](results/protocol_comparison/charts/transmissions_by_scenario.svg) ·
+[Energi](results/protocol_comparison/charts/energy_by_scenario.svg) ·
+[PDR](results/protocol_comparison/charts/pdr_by_scenario.svg) ·
+[Coverage](results/protocol_comparison/charts/coverage_by_scenario.svg) ·
+[TSR](results/protocol_comparison/charts/tsr_by_scenario.svg) ·
+[Ringkasan CSV](results/protocol_comparison/scenario_summary.csv)
 
 ## Run
 
@@ -46,6 +55,7 @@ Skenario berikut menjalankan LEACH dan ATREEN+Usulan dengan seed berpasangan. Pa
 Jalankan seluruh skenario dengan:
 
 ```powershell
+python -m pip install -r requirements-viz.txt
 python .\scenario_sim.py
 ```
 
@@ -60,6 +70,8 @@ python .\scenario_sim.py --compare-all
 ```
 
 Keempat protokol memakai seed, topologi awal, parameter radio, dan batas ronde yang sama pada setiap konfigurasi S1–S5. S6 memakai hasil S3. Hasil tersedia di `results/protocol_comparison/`, termasuk `scenario_pairwise.csv` untuk selisih metrik antarprotokol pada seed yang sama.
+
+Gambar ulang grafik dari CSV yang sudah ada dengan `python .\scenario_sim.py --compare-all --charts-only`.
 
 - **DEEC** memakai rasio energi sisa terhadap rata-rata energi seluruh node awal, dengan energi nol untuk node mati. Probabilitas itu menentukan ambang dan periode rotasi tiap node. Versi ini memakai rata-rata energi aktual dari simulator dan energi awal seragam seperti skenario proyek. CH dan pengiriman anggota memakai alur cluster yang sama dengan LEACH. [Qing et al. (2006)](https://www.sciencedirect.com/science/article/abs/pii/S0140366406000727)
 - **PEGASIS** membangun rantai dari node terjauh dari BS dan menambahkan tetangga terdekat yang belum dipakai. Rantai dibangun ulang setelah node mati. Node hidup bergiliran mengirim satu paket agregat ke BS. Biaya radio dihitung per hop dan agregasi dikenakan per paket yang diterima. Token kontrol dan penyaringan tambahan untuk pemilihan leader tidak dimodelkan. [Lindsey & Raghavendra (2002)](https://ceng.usc.edu/~raghu/pegasisrev.pdf)

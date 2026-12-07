@@ -16,7 +16,7 @@ from wsn_sim.config import SimulationConfig
 from wsn_sim.protocols import AtreenProposedProtocol, LeachProtocol, Protocol
 from wsn_sim.reporting import mean_and_sd, write_csv
 from wsn_sim.simulation import WSNSimulation
-from wsn_sim.visualization import ScenarioComparisonVisualizer, TopologyVisualizer
+from wsn_sim.visualization import TopologyVisualizer
 
 
 @dataclass(frozen=True)
@@ -109,6 +109,8 @@ class ScenarioExperimentRunner:
         self.protocols = protocols or (LeachProtocol(), AtreenProposedProtocol())
 
     def run_and_save(self) -> list[dict[str, Any]]:
+        from wsn_sim.scenario_charts import ScenarioComparisonVisualizer
+
         self.output_dir.mkdir(parents=True, exist_ok=True)
         summary_cache: dict[tuple[float, float, float], list[dict[str, Any]]] = {}
         all_rows: list[dict[str, Any]] = []
