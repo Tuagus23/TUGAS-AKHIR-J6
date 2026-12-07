@@ -15,6 +15,8 @@ Proyek ini membandingkan **LEACH, DEEC, PEGASIS, dan ATREEN+Usulan** dengan 30 s
 
 [Buka perbandingan lima protokol](https://atreen-hasil-simulasi.vercel.app). Pilih skenario untuk membandingkan LEACH, DEEC, PEGASIS, ATREEN, dan ATREEN+Usulan serta melihat pengaruh Layer 2 pada seed yang sama.
 
+[Mode Presentasi](https://atreen-hasil-simulasi.vercel.app/?presentasi=1) berisi slide S1–S6 dan penutup Layer 2. Pindah slide dengan tombol navigasi, panah kiri dan kanan, atau Page Up dan Page Down.
+
 Jalankan web secara lokal dengan `npm ci` dan `npm run dev`. `npm run build` menghasilkan situs statis di `dist/`. Grafik web membaca hasil simulasi di `results/`.
 
 ## Run

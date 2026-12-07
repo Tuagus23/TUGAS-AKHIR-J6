@@ -33,6 +33,7 @@ export const weights = weightConfig.cases
 export const scenarios = parse(scenarioCsv)
 export const protocols = ['LEACH', 'DEEC', 'PEGASIS', 'ATREEN', 'ATREEN+Usulan']
 export const ablation = ['ATREEN', 'ATREEN+Usulan']
+export const lifetime = ['FND_round', 'HND_round', 'LND_round']
 export const colors = {
   LEACH: '#4b729a', DEEC: '#aa6538', PEGASIS: '#826caa',
   ATREEN: '#617a74', 'ATREEN+Usulan': '#14785c',

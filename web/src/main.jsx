@@ -1,17 +1,17 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, ChevronRight, CircleHelp, Network } from 'lucide-react'
+import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpRight, ChevronRight, CircleHelp, MonitorPlay, Network } from 'lucide-react'
 import { Tabs, TabsContent, TabsContents, TabsHighlight, TabsHighlightItem, TabsList, TabsTrigger } from '@animate-ui/react/primitives/tabs'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import {
-  ablation, change, colors, config, downloads, format, metrics, protocols, record,
+  ablation, change, colors, config, downloads, format, lifetime, metrics, protocols, record,
   scenarioNames, scenarios, showValue, topologies, weights, weightValue,
 } from './data'
 import './styles.css'
+import { Presentation } from './presentation'
 
 const repo = 'https://github.com/Tuagus23/TUGAS-AKHIR-J6'
-const lifetime = ['FND_round', 'HND_round', 'LND_round']
 
 function maximumAcrossScenarios(metric, step) {
   const values = scenarios.flatMap(scenario => protocols.map(name => record(scenario.scenario_id, name, metric)?.mean ?? 0))
@@ -31,14 +31,14 @@ function Logo() {
   return <a className="brand" href="#"><span className="mark"><Network size={18} /></span><span>ATREEN<span className="brand-note"> / Tugas Akhir</span></span></a>
 }
 
-function SiteHeader() {
+function SiteHeader({ scenario }) {
   return <header className="site-header">
     <div className="shell header-inner">
       <Logo />
       <nav aria-label="Navigasi presentasi">
         <a href="#skenario">Skenario</a><a href="#layer-2">Layer 2</a><a href="#bobot">Bobot SAW</a><a href="#metode">Metode</a>
       </nav>
-      <a className="repo-link" href={repo}>Repositori <ArrowUpRight size={16} /></a>
+      <a className="repo-link presentation-link" href={`?presentasi=1&s=${scenario}`}><MonitorPlay size={17} /> Mode Presentasi</a>
     </div>
   </header>
 }
@@ -270,11 +270,15 @@ function App() {
   }
   return <>
     <a href="#skenario" className="skip-link">Langsung ke hasil</a>
-    <SiteHeader />
+    <SiteHeader scenario={id} />
     <Hero />
     <main><Explorer scenario={scenario} choose={choose} /><LayerTwo scenario={scenario} /><WeightSection /><Method /></main>
     <footer className="site-footer"><div className="shell"><Logo /><span>Presentasi tugas akhir · Simulasi jaringan sensor</span></div></footer>
   </>
 }
 
-createRoot(document.getElementById('root')).render(<App />)
+const parameters = new URLSearchParams(location.search)
+createRoot(document.getElementById('root')).render(parameters.has('presentasi')
+  ? <Presentation start={Number(parameters.get('presentasi'))} from={Number(parameters.get('s'))} />
+  : <App />
+)
