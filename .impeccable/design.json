@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T14:01:36.208Z",
+  "title": "Design System: ATREEN Research Presentation",
+  "extensions": {
+    "colorMeta": {
+      "lime": {
+        "role": "primary",
+        "displayName": "Lime",
+        "tonalRamp": [
+          "oklch(15% 0.128 131.2)",
+          "oklch(27% 0.128 131.2)",
+          "oklch(38% 0.128 131.2)",
+          "oklch(50% 0.128 131.2)",
+          "oklch(61% 0.128 131.2)",
+          "oklch(72% 0.128 131.2)",
+          "oklch(84% 0.128 131.2)",
+          "oklch(95% 0.128 131.2)"
+        ]
+      },
+      "proposal": {
+        "role": "primary",
+        "displayName": "Proposal Green",
+        "tonalRamp": [
+          "oklch(15% 0.097 168.3)",
+          "oklch(27% 0.097 168.3)",
+          "oklch(38% 0.097 168.3)",
+          "oklch(50% 0.097 168.3)",
+          "oklch(61% 0.097 168.3)",
+          "oklch(72% 0.097 168.3)",
+          "oklch(84% 0.097 168.3)",
+          "oklch(95% 0.097 168.3)"
+        ]
+      },
+      "proposal-on-dark": {
+        "role": "primary",
+        "displayName": "Proposal Lime",
+        "tonalRamp": [
+          "oklch(15% 0.136 132.5)",
+          "oklch(27% 0.136 132.5)",
+          "oklch(38% 0.136 132.5)",
+          "oklch(50% 0.136 132.5)",
+          "oklch(61% 0.136 132.5)",
+          "oklch(72% 0.136 132.5)",
+          "oklch(84% 0.136 132.5)",
+          "oklch(95% 0.136 132.5)"
+        ]
+      },
+      "forest": {
+        "role": "neutral",
+        "displayName": "Forest",
+        "tonalRamp": [
+          "oklch(15% 0.022 175.5)",
+          "oklch(27% 0.022 175.5)",
+          "oklch(38% 0.022 175.5)",
+          "oklch(50% 0.022 175.5)",
+          "oklch(61% 0.022 175.5)",
+          "oklch(72% 0.022 175.5)",
+          "oklch(84% 0.022 175.5)",
+          "oklch(95% 0.022 175.5)"
+        ]
+      },
+      "chart-panel": {
+        "role": "neutral",
+        "displayName": "Dark Chart Panel",
+        "tonalRamp": [
+          "oklch(15% 0.029 169.8)",
+          "oklch(27% 0.029 169.8)",
+          "oklch(38% 0.029 169.8)",
+          "oklch(50% 0.029 169.8)",
+          "oklch(61% 0.029 169.8)",
+          "oklch(72% 0.029 169.8)",
+          "oklch(84% 0.029 169.8)",
+          "oklch(95% 0.029 169.8)"
+        ]
+      },
+      "result-panel": {
+        "role": "neutral",
+        "displayName": "Layer 2 Panel",
+        "tonalRamp": [
+          "oklch(15% 0.061 170.5)",
+          "oklch(27% 0.061 170.5)",
+          "oklch(38% 0.061 170.5)",
+          "oklch(50% 0.061 170.5)",
+          "oklch(61% 0.061 170.5)",
+          "oklch(72% 0.061 170.5)",
+          "oklch(84% 0.061 170.5)",
+          "oklch(95% 0.061 170.5)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Off-white",
+        "tonalRamp": [
+          "oklch(15% 0.009 113.2)",
+          "oklch(27% 0.009 113.2)",
+          "oklch(38% 0.009 113.2)",
+          "oklch(50% 0.009 113.2)",
+          "oklch(61% 0.009 113.2)",
+          "oklch(72% 0.009 113.2)",
+          "oklch(84% 0.009 113.2)",
+          "oklch(95% 0.009 113.2)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15% 0.000 0.0)",
+          "oklch(27% 0.000 0.0)",
+          "oklch(38% 0.000 0.0)",
+          "oklch(50% 0.000 0.0)",
+          "oklch(61% 0.000 0.0)",
+          "oklch(72% 0.000 0.0)",
+          "oklch(84% 0.000 0.0)",
+          "oklch(95% 0.000 0.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.028 164.7)",
+          "oklch(27% 0.028 164.7)",
+          "oklch(38% 0.028 164.7)",
+          "oklch(50% 0.028 164.7)",
+          "oklch(61% 0.028 164.7)",
+          "oklch(72% 0.028 164.7)",
+          "oklch(84% 0.028 164.7)",
+          "oklch(95% 0.028 164.7)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "tonalRamp": [
+          "oklch(15% 0.029 163.4)",
+          "oklch(27% 0.029 163.4)",
+          "oklch(38% 0.029 163.4)",
+          "oklch(50% 0.029 163.4)",
+          "oklch(61% 0.029 163.4)",
+          "oklch(72% 0.029 163.4)",
+          "oklch(84% 0.029 163.4)",
+          "oklch(95% 0.029 163.4)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.019 133.1)",
+          "oklch(27% 0.019 133.1)",
+          "oklch(38% 0.019 133.1)",
+          "oklch(50% 0.019 133.1)",
+          "oklch(61% 0.019 133.1)",
+          "oklch(72% 0.019 133.1)",
+          "oklch(84% 0.019 133.1)",
+          "oklch(95% 0.019 133.1)"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Light Text",
+        "tonalRamp": [
+          "oklch(15% 0.017 140.0)",
+          "oklch(27% 0.017 140.0)",
+          "oklch(38% 0.017 140.0)",
+          "oklch(50% 0.017 140.0)",
+          "oklch(61% 0.017 140.0)",
+          "oklch(72% 0.017 140.0)",
+          "oklch(84% 0.017 140.0)",
+          "oklch(95% 0.017 140.0)"
+        ]
+      },
+      "action-ink": {
+        "role": "neutral",
+        "displayName": "Action Text",
+        "tonalRamp": [
+          "oklch(15% 0.028 154.6)",
+          "oklch(27% 0.028 154.6)",
+          "oklch(38% 0.028 154.6)",
+          "oklch(50% 0.028 154.6)",
+          "oklch(61% 0.028 154.6)",
+          "oklch(72% 0.028 154.6)",
+          "oklch(84% 0.028 154.6)",
+          "oklch(95% 0.028 154.6)"
+        ]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "Lime Hover",
+        "tonalRamp": [
+          "oklch(15% 0.092 131.9)",
+          "oklch(27% 0.092 131.9)",
+          "oklch(38% 0.092 131.9)",
+          "oklch(50% 0.092 131.9)",
+          "oklch(61% 0.092 131.9)",
+          "oklch(72% 0.092 131.9)",
+          "oklch(84% 0.092 131.9)",
+          "oklch(95% 0.092 131.9)"
+        ]
+      },
+      "scenario": {
+        "role": "primary",
+        "displayName": "Scenario Tag",
+        "tonalRamp": [
+          "oklch(15% 0.071 167.9)",
+          "oklch(27% 0.071 167.9)",
+          "oklch(38% 0.071 167.9)",
+          "oklch(50% 0.071 167.9)",
+          "oklch(61% 0.071 167.9)",
+          "oklch(72% 0.071 167.9)",
+          "oklch(84% 0.071 167.9)",
+          "oklch(95% 0.071 167.9)"
+        ]
+      },
+      "tab-surface": {
+        "role": "neutral",
+        "displayName": "Tab Surface",
+        "tonalRamp": [
+          "oklch(15% 0.009 134.9)",
+          "oklch(27% 0.009 134.9)",
+          "oklch(38% 0.009 134.9)",
+          "oklch(50% 0.009 134.9)",
+          "oklch(61% 0.009 134.9)",
+          "oklch(72% 0.009 134.9)",
+          "oklch(84% 0.009 134.9)",
+          "oklch(95% 0.009 134.9)"
+        ]
+      },
+      "tab-ink": {
+        "role": "neutral",
+        "displayName": "Tab Text",
+        "tonalRamp": [
+          "oklch(15% 0.036 160.9)",
+          "oklch(27% 0.036 160.9)",
+          "oklch(38% 0.036 160.9)",
+          "oklch(50% 0.036 160.9)",
+          "oklch(61% 0.036 160.9)",
+          "oklch(72% 0.036 160.9)",
+          "oklch(84% 0.036 160.9)",
+          "oklch(95% 0.036 160.9)"
+        ]
+      },
+      "tab-active": {
+        "role": "primary",
+        "displayName": "Selected Tab",
+        "tonalRamp": [
+          "oklch(15% 0.037 143.1)",
+          "oklch(27% 0.037 143.1)",
+          "oklch(38% 0.037 143.1)",
+          "oklch(50% 0.037 143.1)",
+          "oklch(61% 0.037 143.1)",
+          "oklch(72% 0.037 143.1)",
+          "oklch(84% 0.037 143.1)",
+          "oklch(95% 0.037 143.1)"
+        ]
+      },
+      "leach": {
+        "role": "secondary",
+        "displayName": "LEACH",
+        "tonalRamp": [
+          "oklch(15% 0.077 250.0)",
+          "oklch(27% 0.077 250.0)",
+          "oklch(38% 0.077 250.0)",
+          "oklch(50% 0.077 250.0)",
+          "oklch(61% 0.077 250.0)",
+          "oklch(72% 0.077 250.0)",
+          "oklch(84% 0.077 250.0)",
+          "oklch(95% 0.077 250.0)"
+        ]
+      },
+      "deec": {
+        "role": "secondary",
+        "displayName": "DEEC",
+        "tonalRamp": [
+          "oklch(15% 0.107 52.1)",
+          "oklch(27% 0.107 52.1)",
+          "oklch(38% 0.107 52.1)",
+          "oklch(50% 0.107 52.1)",
+          "oklch(61% 0.107 52.1)",
+          "oklch(72% 0.107 52.1)",
+          "oklch(84% 0.107 52.1)",
+          "oklch(95% 0.107 52.1)"
+        ]
+      },
+      "pegasis": {
+        "role": "secondary",
+        "displayName": "PEGASIS",
+        "tonalRamp": [
+          "oklch(15% 0.096 299.7)",
+          "oklch(27% 0.096 299.7)",
+          "oklch(38% 0.096 299.7)",
+          "oklch(50% 0.096 299.7)",
+          "oklch(61% 0.096 299.7)",
+          "oklch(72% 0.096 299.7)",
+          "oklch(84% 0.096 299.7)",
+          "oklch(95% 0.096 299.7)"
+        ]
+      },
+      "atreen": {
+        "role": "secondary",
+        "displayName": "ATREEN",
+        "tonalRamp": [
+          "oklch(15% 0.031 178.9)",
+          "oklch(27% 0.031 178.9)",
+          "oklch(38% 0.031 178.9)",
+          "oklch(50% 0.031 178.9)",
+          "oklch(61% 0.031 178.9)",
+          "oklch(72% 0.031 178.9)",
+          "oklch(84% 0.031 178.9)",
+          "oklch(95% 0.031 178.9)"
+        ]
+      },
+      "leach-on-dark": {
+        "role": "secondary",
+        "displayName": "LEACH on Dark",
+        "tonalRamp": [
+          "oklch(15% 0.052 245.8)",
+          "oklch(27% 0.052 245.8)",
+          "oklch(38% 0.052 245.8)",
+          "oklch(50% 0.052 245.8)",
+          "oklch(61% 0.052 245.8)",
+          "oklch(72% 0.052 245.8)",
+          "oklch(84% 0.052 245.8)",
+          "oklch(95% 0.052 245.8)"
+        ]
+      },
+      "deec-on-dark": {
+        "role": "secondary",
+        "displayName": "DEEC on Dark",
+        "tonalRamp": [
+          "oklch(15% 0.074 51.7)",
+          "oklch(27% 0.074 51.7)",
+          "oklch(38% 0.074 51.7)",
+          "oklch(50% 0.074 51.7)",
+          "oklch(61% 0.074 51.7)",
+          "oklch(72% 0.074 51.7)",
+          "oklch(84% 0.074 51.7)",
+          "oklch(95% 0.074 51.7)"
+        ]
+      },
+      "pegasis-on-dark": {
+        "role": "secondary",
+        "displayName": "PEGASIS on Dark",
+        "tonalRamp": [
+          "oklch(15% 0.073 304.3)",
+          "oklch(27% 0.073 304.3)",
+          "oklch(38% 0.073 304.3)",
+          "oklch(50% 0.073 304.3)",
+          "oklch(61% 0.073 304.3)",
+          "oklch(72% 0.073 304.3)",
+          "oklch(84% 0.073 304.3)",
+          "oklch(95% 0.073 304.3)"
+        ]
+      },
+      "atreen-on-dark": {
+        "role": "secondary",
+        "displayName": "ATREEN on Dark",
+        "tonalRamp": [
+          "oklch(15% 0.028 172.5)",
+          "oklch(27% 0.028 172.5)",
+          "oklch(38% 0.028 172.5)",
+          "oklch(50% 0.028 172.5)",
+          "oklch(61% 0.028 172.5)",
+          "oklch(72% 0.028 172.5)",
+          "oklch(84% 0.028 172.5)",
+          "oklch(95% 0.028 172.5)"
+        ]
+      },
+      "tab-active-ink": {
+        "role": "primary",
+        "displayName": "Selected Tab Text",
+        "tonalRamp": [
+          "oklch(15% 0.065 161.0)",
+          "oklch(27% 0.065 161.0)",
+          "oklch(38% 0.065 161.0)",
+          "oklch(50% 0.065 161.0)",
+          "oklch(61% 0.065 161.0)",
+          "oklch(72% 0.065 161.0)",
+          "oklch(84% 0.065 161.0)",
+          "oklch(95% 0.065 161.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Opening editorial headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Main section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Result and Layer 2 finding headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Research prose, actions, and explanatory text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Compact chart labels and control text."
+      }
+    },
+    "motion": [
+      {
+        "name": "selection-spring",
+        "value": "spring, stiffness 300, damping 30",
+        "purpose": "Animate UI’s metric tab highlight and panel filter."
+      },
+      {
+        "name": "slide-spring",
+        "value": "spring, stiffness 300, damping 35, restDelta 0.01",
+        "purpose": "Animate UI’s metric panel slide and height adjustment."
+      },
+      {
+        "name": "anchor-scroll",
+        "value": "smooth",
+        "purpose": "In-page navigation switches to automatic scrolling when the user prefers reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "980px"
+      },
+      {
+        "name": "stacked-layout",
+        "value": "730px"
+      },
+      {
+        "name": "compact-phone",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary results action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Lime anchor leading to the scenario explorer.",
+      "html": "<a class=\"ds-primary\" href=\"#skenario\">Jelajahi hasil <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14m-7-7 7 7 7-7\"/></svg></a>",
+      "css": ".ds-primary { display: inline-flex; align-items: center; gap: 22px; padding: 13px 18px; border-radius: 8px; background: var(--lime, #bfef94); color: #142319; font: 750 16px \"DM Sans Variable\", sans-serif; text-decoration: none; } .ds-primary:hover { background: #d5f9b9; } .ds-primary:focus-visible { outline: 2px solid var(--lime, #bfef94); outline-offset: 4px; }"
+    },
+    {
+      "name": "Repository action",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Outlined link on the forest header.",
+      "html": "<div class=\"ds-repo-sample\"><a class=\"ds-repo\" href=\"https://github.com/Tuagus23/TUGAS-AKHIR-J6\">Repositori <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a></div>",
+      "css": ".ds-repo-sample { background: var(--dark, #101f1b); padding: 10px; } .ds-repo { display: inline-flex; align-items: center; gap: 9px; padding: 9px 13px; border: 1px solid #41564a; border-radius: 8px; color: #eff8ed; font: 14px \"DM Sans Variable\", sans-serif; text-decoration: none; } .ds-repo:hover { border-color: var(--lime, #bfef94); } .ds-repo:focus-visible { outline: 2px solid var(--lime, #bfef94); outline-offset: 4px; }"
+    },
+    {
+      "name": "Section navigation",
+      "kind": "nav",
+      "description": "Three compact in-page links from the dark header.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navigasi presentasi\"><a href=\"#skenario\">Skenario</a><a href=\"#layer-2\">Layer 2</a><a href=\"#metode\">Metode</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; gap: clamp(20px, 3.1vw, 44px); padding: 10px; background: var(--dark, #101f1b); color: #d3e3d8; font: 14px \"DM Sans Variable\", sans-serif; } .ds-nav a { color: inherit; text-decoration: none; } .ds-nav a:hover { text-decoration: underline; text-underline-offset: 4px; } .ds-nav a:focus-visible { outline: 2px solid var(--lime, #bfef94); outline-offset: 4px; }"
+    },
+    {
+      "name": "Scenario tag",
+      "kind": "chip",
+      "refersTo": "scenario-tag",
+      "description": "Compact code used in results headings.",
+      "html": "<span class=\"ds-scenario-tag\">S3</span>",
+      "css": ".ds-scenario-tag { display: inline-block; padding: 5px 8px; border-radius: 4px; background: #215d49; color: #fff; font: 750 12px \"DM Sans Variable\", sans-serif; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Scenario option",
+      "kind": "input",
+      "description": "Radio row with a scenario code, initial energy, and base-station position.",
+      "html": "<label class=\"ds-option\"><input type=\"radio\" name=\"ds-scenario\" checked><span class=\"ds-code\">S3</span><span><strong>2 J / node</strong><small>BS (50, 200)</small></span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></label>",
+      "css": ".ds-option { position: relative; display: grid; grid-template-columns: 33px minmax(0,1fr) 16px; align-items: center; gap: 10px; padding: 10px 8px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; color: var(--ink, #182a22); font: 13px \"DM Sans Variable\", sans-serif; } .ds-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; } .ds-option:has(input:checked) { border-color: #acc8af; background: #eaf3e7; } .ds-option:not(:has(input:checked)):hover { background: #f0f5ee; } .ds-option:has(input:focus-visible) { outline: 2px solid #2d9b75; outline-offset: 1px; } .ds-code { padding: 5px; background: #ebefe9; border-radius: 4px; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; } .ds-option:has(input:checked) .ds-code { background: #215d49; color: #fff; } .ds-option small { display: block; margin-top: 3px; color: var(--muted, #4e6258); font-size: 11px; line-height: 1.25; } .ds-option svg { color: #567166; }"
+    },
+    {
+      "name": "Headline chart panel",
+      "kind": "card",
+      "refersTo": "hero-chart",
+      "description": "Dark chart panel with a tabular axis and one directly labeled column per protocol.",
+      "html": "<figure class=\"ds-chart\"><figcaption class=\"ds-chart-caption\"><div><small>S3 · 2 J per node · BS (50, 200)</small><h2>Masa hidup jaringan</h2></div><span class=\"ds-unit\">LND <small>ronde</small></span></figcaption><div class=\"ds-plot\"><div class=\"ds-axis\" aria-hidden=\"true\"><span>6.000</span><span>4.000</span><span>2.000</span><span>0</span></div><div class=\"ds-series\"><div class=\"ds-column\"><div class=\"ds-track\"><div class=\"ds-bar\" style=\"height:27.953%;--bar:#8ba9c4\"><span>1.677</span></div></div>LEACH</div><div class=\"ds-column\"><div class=\"ds-track\"><div class=\"ds-bar\" style=\"height:27.981%;--bar:#d4a183\"><span>1.679</span></div></div>DEEC</div><div class=\"ds-column\"><div class=\"ds-track\"><div class=\"ds-bar\" style=\"height:62.979%;--bar:#bca7d8\"><span>3.779</span></div></div>PEGASIS</div><div class=\"ds-column\"><div class=\"ds-track\"><div class=\"ds-bar\" style=\"height:27.123%;--bar:#91a8a0\"><span>1.627</span></div></div>ATREEN</div><div class=\"ds-column\"><div class=\"ds-track\"><div class=\"ds-bar\" style=\"height:73.639%;--bar:#b8ee8e\"><span>4.418</span></div></div>ATREEN<br>+Usulan</div></div></div></figure>",
+      "css": ".ds-chart { margin: 0; padding: 23px 23px 18px; border: 1px solid #365145; border-radius: 14px; background: #172b24; color: #eff8ed; font-family: \"DM Sans Variable\", sans-serif; } .ds-chart-caption { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; } .ds-chart small { color: #adc6b7; font-size: 12px; } .ds-chart h2 { margin: 6px 0 0; font: 750 clamp(20px, 2vw, 28px)/1.2 var(--display, \"Manrope Variable\", sans-serif); letter-spacing: -.035em; } .ds-unit { padding: 5px 8px; border: 1px solid #455f52; border-radius: 6px; font: 750 11px \"DM Sans Variable\", sans-serif; white-space: nowrap; } .ds-unit small { padding-left: 3px; font: 450 11px \"DM Sans Variable\", sans-serif; } .ds-plot { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; margin: 25px 0 0; } .ds-axis { display: flex; height: 148px; flex-direction: column; justify-content: space-between; color: #abc3b6; font-size: 10px; text-align: right; font-variant-numeric: tabular-nums; transform: translateY(-6px); } .ds-series { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); background: repeating-linear-gradient(to bottom,#3b5348 0 1px,transparent 1px 49px) no-repeat top / 100% 148px; } .ds-column { text-align: center; min-width: 0; color: #d6e4da; font-size: 11px; } .ds-track { display: flex; align-items: flex-end; justify-content: center; height: 148px; margin-bottom: 9px; } .ds-bar { position: relative; background: var(--bar); border-radius: 3px 3px 0 0; width: min(45px,67%); } .ds-bar span { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); color: #eff8ed; font-size: 12px; font-weight: 740; white-space: nowrap; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Metric tabs",
+      "kind": "custom",
+      "refersTo": "metric-tabs",
+      "description": "Metric control styling with selected and inactive states. The app provides movement via Animate UI.",
+      "html": "<div class=\"ds-tabs\" role=\"group\" aria-label=\"Metrik perbandingan\"><button type=\"button\" aria-pressed=\"true\">Masa hidup</button><button type=\"button\" aria-pressed=\"false\">Transmisi</button><button type=\"button\" aria-pressed=\"false\">Energi</button></div>",
+      "css": ".ds-tabs { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; padding: 3px; background: #edf1eb; border-radius: 8px; } .ds-tabs button { padding: 7px 11px; border: 0; border-radius: 5px; background: transparent; color: #465e51; font: 650 13px \"DM Sans Variable\", sans-serif; cursor: pointer; } .ds-tabs button[aria-pressed=\"true\"] { background: #cce5cb; color: #164b37; } .ds-tabs button[aria-pressed=\"false\"]:hover { background: #dce8da; } .ds-tabs button:focus-visible { outline: 2px solid #2d9b75; outline-offset: 4px; }"
+    }
+  ],
+  "narrative": {
+    "overview": "The presentation uses an editorial research layout with broad forest surfaces, warm off-white reading sections, and directly labeled charts. Display type gives each finding room, while quiet rules and closely set rows make the results easy to compare.",
+    "keyCharacteristics": [
+      "Forest and off-white surfaces with lime accents",
+      "A consistent visual identity for each protocol across charts",
+      "Plain Indonesian copy with the experiment’s established metric names and units"
+    ],
+    "dos": [
+      "Do keep all five protocols visible in the headline comparison.",
+      "Do pair protocol colors with direct labels and use tabular figures for comparisons.",
+      "Do keep source downloads and method notes close to the results they explain."
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "atreen-research-presentation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite web",
+    "build": "vite build web --outDir ../dist --emptyOutDir",
+    "preview": "vite preview web --outDir ../dist"
+  },
+  "dependencies": {
+    "@animate-ui/react": "^2.4.6",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "lucide-react": "^1.88.0",
+    "motion": "^14.14.0",
+    "papaparse": "^5.7.1",
+    "radix-ui": "^1.8.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
